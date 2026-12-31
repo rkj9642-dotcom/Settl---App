@@ -11,60 +11,14 @@
   <meta name="apple-mobile-web-app-title" content="settl" />
   <!-- App Logo Favicon & Home Screen Icon (Interlocking S + Rupee in Forest Green) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23064E3B'/%3E%3Cpath d='M18 19c0-3.866 3.134-7 7-7h19' stroke='%23D1FAE5' stroke-width='5.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M18 25h25' stroke='%2310B981' stroke-width='5.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M26 13c7 0 11 4 11 9.4 0 5.6-4 9.6-12 9.6h-3l17 19' stroke='%23FFFFFF' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M46 45c0 3.866-3.134 7-7 7H20' stroke='%23D1FAE5' stroke-width='5.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
-  <!-- Generate a real 512x512 PNG icon & Web App Manifest so Android Chrome / iOS Safari display the home-screen logo and open cleanly -->
+  <link rel="manifest" href="./manifest.json" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-512.png" />
   <script>
-    (function setupAppIconAndManifest() {
-      try {
-        const size = 512;
-        const c = document.createElement('canvas');
-        c.width = size; c.height = size;
-        const ctx = c.getContext('2d');
-        const s = size / 64;
-        // Rounded forest-green background
-        ctx.fillStyle = '#064E3B';
-        ctx.beginPath();
-        ctx.roundRect(0, 0, size, size, 14 * s);
-        ctx.fill();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = 5.2 * s;
-        // Top S curve
-        ctx.strokeStyle = '#D1FAE5';
-        ctx.beginPath(); ctx.moveTo(18 * s, 19 * s); ctx.arcTo(18 * s, 12 * s, 25 * s, 12 * s, 7 * s); ctx.lineTo(44 * s, 12 * s); ctx.stroke();
-        // Mint Rupee bar
-        ctx.strokeStyle = '#10B981';
-        ctx.beginPath(); ctx.moveTo(18 * s, 25 * s); ctx.lineTo(43 * s, 25 * s); ctx.stroke();
-        // White Rupee stroke
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.beginPath(); ctx.moveTo(26 * s, 13 * s);
-        ctx.bezierCurveTo(33 * s, 13 * s, 37 * s, 17 * s, 37 * s, 22.4 * s);
-        ctx.bezierCurveTo(37 * s, 28 * s, 33 * s, 32 * s, 25 * s, 32 * s);
-        ctx.lineTo(22 * s, 32 * s); ctx.lineTo(39 * s, 51 * s); ctx.stroke();
-        // Bottom S curve
-        ctx.strokeStyle = '#D1FAE5';
-        ctx.beginPath(); ctx.moveTo(46 * s, 45 * s); ctx.arcTo(46 * s, 52 * s, 39 * s, 52 * s, 7 * s); ctx.lineTo(20 * s, 52 * s); ctx.stroke();
-
-        const pngUrl = c.toDataURL('image/png');
-        const ati = document.getElementById('apple-touch-icon');
-        if (ati) ati.href = pngUrl;
-        const manifest = {
-          name: 'settl',
-          short_name: 'settl',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#F6F9F7',
-          theme_color: '#064E3B',
-          icons: [
-            { src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ]
-        };
-        const mLink = document.createElement('link');
-        mLink.rel = 'manifest';
-        mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
-        document.head.appendChild(mLink);
-      } catch (e) { console.warn('Icon/Manifest setup skipped:', e); }
-    })();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW skipped:', e));
+      });
+    }
   </script>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
