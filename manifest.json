@@ -10,7 +10,7 @@
   "theme_color": "#064E3B",
   "icons": [
     {
-      "src": "data:image/svg+xml,&amp;lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'&amp;gt;&amp;lt;rect width='64' height='64' rx='16' fill='%23064E3B'/&amp;gt;&amp;lt;path d='M18 19c0-3.866 3.134-7 7-7h19' stroke='%23D1FAE5' stroke-width='5.2' stroke-linecap='round' fill='none'/&amp;gt;&amp;lt;path d='M18 25h25' stroke='%2310B981' stroke-width='5.2' stroke-linecap='round' fill='none'/&amp;gt;&amp;lt;path d='M26 13c7 0 11 4 11 9.4 0 5.6-4 9.6-12 9.6h-3l17 19' stroke='%23FFFFFF' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/&amp;gt;&amp;lt;path d='M46 45c0 3.866-3.134 7-7 7H20' stroke='%23D1FAE5' stroke-width='5.2' stroke-linecap='round' fill='none'/&amp;gt;&amp;lt;/svg&amp;gt;",
+      "src": "data:image/svg+xml,&amp;amp;lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'&amp;amp;gt;&amp;amp;lt;rect width='64' height='64' rx='16' fill='%23064E3B'/&amp;amp;gt;&amp;amp;lt;path d='M18 19c0-3.866 3.134-7 7-7h19' stroke='%23D1FAE5' stroke-width='5.2' stroke-linecap='round' fill='none'/&amp;amp;gt;&amp;amp;lt;path d='M18 25h25' stroke='%2310B981' stroke-width='5.2' stroke-linecap='round' fill='none'/&amp;amp;gt;&amp;amp;lt;path d='M26 13c7 0 11 4 11 9.4 0 5.6-4 9.6-12 9.6h-3l17 19' stroke='%23FFFFFF' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/&amp;amp;gt;&amp;amp;lt;path d='M46 45c0 3.866-3.134 7-7 7H20' stroke='%23D1FAE5' stroke-width='5.2' stroke-linecap='round' fill='none'/&amp;amp;gt;&amp;amp;lt;/svg&amp;amp;gt;",
       "type": "image/svg+xml",
       "isSquare": false,
       "isPng": false,
@@ -45,7 +45,7 @@
     }
   ],
   "id": "./",
-  "description": "Personal &amp;amp; Business Finance Tracker",
+  "description": "Personal &amp;amp;amp; Business Finance Tracker",
   "lang": "en",
   "categories": [
     "business",
