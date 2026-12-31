@@ -1,1 +1,0 @@
-{ "name": "settl", "short_name": "settl", "description": "Personal & Business Finance Tracker", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#F6F9F7", "theme_color": "#064E3B", "orientation": "portrait", "icons": \[ { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" } \] }
