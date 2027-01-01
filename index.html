@@ -9,7 +9,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="settl" />
-  <!-- App Logo Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23064E3B'/%3E%3Cpath d='M18 19c0-3.866 3.134-7 7-7h19' stroke='%23D1FAE5' stroke-width='5.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M18 25h25' stroke='%2310B981' stroke-width='5.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M26 13c7 0 11 4 11 9.4 0 5.6-4 9.6-12 9.6h-3l17 19' stroke='%23FFFFFF' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M46 45c0 3.866-3.134 7-7 7H20' stroke='%23D1FAE5' stroke-width='5.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-512.png" />
@@ -20,35 +19,13 @@
       });
     }
   </script>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- SheetJS for Excel export -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <!-- jsPDF & AutoTable for PDF reports -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-  <!-- Firebase Compat SDKs (Auth + Firestore) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
-          colors: {
-            forest: { 900: '#064E3B', 800: '#065F46', 700: '#047857' },
-            emeraldbrand: { 600: '#059669', 500: '#10B981' },
-            sage: { 50: '#F6F9F7', 100: '#ECFDF5', 200: '#D1FAE5' }
-          }
-        }
-      }
-    };
-  </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -57,55 +34,52 @@
       color: #064E3B;
       font-size: 15px;
       overflow-x: hidden;
-      -webkit-user-select: none;
       user-select: none;
     }
-    input, textarea, select {
-      -webkit-user-select: text;
-      user-select: text;
-      font-family: inherit;
-    }
+    input, select, textarea { user-select: text; font-family: inherit; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pb-safe { padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px)); }
     @keyframes slideUp { from { transform: translateY(14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .animate-slide-up { animation: slideUp 0.2s ease-out; }
     .animate-fade-in { animation: fadeIn 0.16s ease-out; }
-    .pb-safe { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
-    @media (min-width: 1024px) { .pb-safe { padding-bottom: 2.5rem; } }
   </style>
 </head>
 <body class="min-h-screen bg-[#F6F9F7] text-[#064E3B]">
-  <!-- Main App Shell -->
+  <!-- Mobile Drawer Backdrop -->
+  <div id="drawer-backdrop" onclick="closeDrawer()" class="hidden fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-[1px] lg:hidden"></div>
+
   <div id="app" class="flex min-h-screen">
-    <!-- Desktop Sidebar -->
-    <aside class="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30" style="width: 268px;">
-      <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100">
-        <div class="w-10 h-10 rounded-xl bg-[#064E3B] text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M9 9.5C9 7.567 10.567 6 12.5 6H22" stroke="#D1FAE5" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M9 12.5H21.5" stroke="#10B981" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M13 6.5C16.5 6.5 18.5 8.5 18.5 11.2C18.5 14 16.5 16 12.5 16H11L19.5 25.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M23 22.5C23 24.433 21.433 26 19.5 26H10" stroke="#D1FAE5" stroke-width="2.6" stroke-linecap="round"/>
-          </svg>
+    <!-- Left Sidebar / Slidable Mobile Drawer -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-[268px] bg-white border-r border-slate-200 flex flex-col transform -translate-x-full transition-transform duration-200 ease-out lg:translate-x-0 lg:z-30">
+      <div class="flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-100">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-[#064E3B] text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M9 9.5C9 7.567 10.567 6 12.5 6H22" stroke="#D1FAE5" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M9 12.5H21.5" stroke="#10B981" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M13 6.5C16.5 6.5 18.5 8.5 18.5 11.2C18.5 14 16.5 16 12.5 16H11L19.5 25.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M23 22.5C23 24.433 21.433 26 19.5 26H10" stroke="#D1FAE5" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-2xl font-extrabold tracking-tight text-[#064E3B] leading-none">settl</div>
+            <p id="brand-subtitle" class="text-xs font-medium text-emerald-700 mt-1 truncate">Business &amp; Personal</p>
+          </div>
         </div>
-        <div class="min-w-0">
-          <div class="text-2xl font-extrabold tracking-tight text-[#064E3B] leading-none">settl</div>
-          <p id="brand-subtitle" class="text-xs font-medium text-emerald-700 mt-1 truncate">Business &amp; Personal</p>
-        </div>
+        <button onclick="closeDrawer()" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Close menu">✕</button>
       </div>
 
       <nav id="desktop-nav" class="flex-1 px-3 py-4 space-y-1 overflow-y-auto"></nav>
 
       <div class="p-4 border-t border-slate-100 space-y-2.5 bg-[#F6F9F7]/60">
-        <button onclick="openQuickLog('income')" class="w-full py-3 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+        <button onclick="closeDrawer();openQuickLog('income')" class="w-full py-3 px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
           <span class="text-base leading-none">+</span> Money In (Received)
         </button>
-        <button onclick="openQuickLog('expense')" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+        <button onclick="closeDrawer();openQuickLog('expense')" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
           <span class="text-base leading-none">+</span> Money Out (Paid)
         </button>
-        <p id="sync-status-text" class="text-[11px] text-center text-slate-500">Saved locally on this device</p>
+        <p class="text-[11px] text-center text-slate-500">All data stays saved on this device</p>
       </div>
     </aside>
 
@@ -114,14 +88,9 @@
       <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-[70px] flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="lg:hidden w-9 h-9 rounded-xl bg-[#064E3B] text-white flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M9 9.5C9 7.567 10.567 6 12.5 6H22" stroke="#D1FAE5" stroke-width="2.6" stroke-linecap="round"/>
-                <path d="M9 12.5H21.5" stroke="#10B981" stroke-width="2.6" stroke-linecap="round"/>
-                <path d="M13 6.5C16.5 6.5 18.5 8.5 18.5 11.2C18.5 14 16.5 16 12.5 16H11L19.5 25.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M23 22.5C23 24.433 21.433 26 19.5 26H10" stroke="#D1FAE5" stroke-width="2.6" stroke-linecap="round"/>
-              </svg>
-            </div>
+            <button onclick="openDrawer()" aria-label="Open menu" class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#064E3B] shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+            </button>
             <div class="min-w-0">
               <h1 id="header-title" class="text-lg sm:text-xl font-extrabold text-[#064E3B] truncate leading-tight">Home</h1>
               <p id="header-subtitle" class="text-xs text-slate-500 hidden sm:block truncate">Daily cash drawer, dues &amp; business summary</p>
@@ -129,9 +98,6 @@
           </div>
 
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button id="auth-btn" onclick="openAuthModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#064E3B] text-xs sm:text-sm font-bold transition">
-              <span id="auth-btn-label">Sign In</span>
-            </button>
             <button id="summary-mode-btn" onclick="toggleSummaryMode()" title="Switch to Read-Only Summary View"
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition bg-[#ECFDF5] border-[#D1FAE5] text-[#064E3B] hover:bg-[#D1FAE5]">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -150,57 +116,41 @@
     </div>
   </div>
 
-  <!-- Mobile Bottom Navigation Bar -->
-  <nav id="mobile-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 pt-1.5 pb-2 flex items-center justify-around overflow-x-auto no-scrollbar"></nav>
-
   <!-- Toast / Undo Container -->
-  <div id="toast-container" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 w-full max-w-md px-4 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 w-full max-w-md px-4 pointer-events-none"></div>
 
-  <!-- ======================================================================= -->
-  <!-- QUICK LOG / EDIT ENTRY MODAL                                            -->
-  <!-- ======================================================================= -->
+  <!-- CONFIRM DELETE / RESET MODAL -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 animate-fade-in">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-4">
+      <h3 id="confirm-title" class="text-lg font-extrabold text-[#064E3B]">Are you sure?</h3>
+      <p id="confirm-message" class="text-sm text-slate-600"></p>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeConfirm()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK LOG MODAL -->
   <div id="quick-log-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[93vh] overflow-y-auto animate-slide-up">
+    <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[93vh] overflow-y-auto animate-slide-up">
       <div class="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center justify-between z-10 rounded-t-3xl sm:rounded-t-2xl">
         <div>
           <h2 id="ql-modal-title" class="text-lg font-extrabold text-[#064E3B]">Log Entry</h2>
-          <p class="text-xs text-slate-500">Enter amount &amp; save in 2 taps</p>
+          <p class="text-xs text-slate-500">Tap big buttons to log quickly</p>
         </div>
         <button onclick="closeQuickLog()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500" aria-label="Close">✕</button>
       </div>
 
       <form id="ql-form" onsubmit="submitQuickLog(event)" class="p-5 space-y-4">
+        <input type="hidden" id="ql-edit-id" />
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" id="ql-dir-in" onclick="setQLDirection('income')" class="py-3 px-3 rounded-2xl border-2 text-sm font-bold transition flex flex-col items-center">
-            <span>↓ Money In</span>
-            <span class="text-[11px] font-medium opacity-80">Received</span>
+            <span>↓ Money In</span><span class="text-[11px] font-medium opacity-80">Received</span>
           </button>
           <button type="button" id="ql-dir-out" onclick="setQLDirection('expense')" class="py-3 px-3 rounded-2xl border-2 text-sm font-bold transition flex flex-col items-center">
-            <span>↑ Money Out</span>
-            <span class="text-[11px] font-medium opacity-80">Paid</span>
+            <span>↑ Money Out</span><span class="text-[11px] font-medium opacity-80">Paid</span>
           </button>
-        </div>
-
-        <div>
-          <div class="relative">
-            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-3xl font-extrabold text-emerald-700">₹</span>
-            <input type="number" step="0.01" min="0.01" id="ql-amount" required placeholder="0"
-              class="w-full pl-12 pr-4 py-3.5 text-3xl font-extrabold text-[#064E3B] bg-[#F6F9F7] border-2 border-slate-200 rounded-2xl focus:outline-none focus:border-[#059669] focus:bg-white tabular-nums" />
-          </div>
-          <div class="flex flex-wrap gap-1.5 mt-2">
-            <button type="button" onclick="setQLAmount(500)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#D1FAE5] text-xs font-semibold text-slate-700">₹500</button>
-            <button type="button" onclick="setQLAmount(1000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#D1FAE5] text-xs font-semibold text-slate-700">₹1,000</button>
-            <button type="button" onclick="setQLAmount(5000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#D1FAE5] text-xs font-semibold text-slate-700">₹5,000</button>
-            <button type="button" onclick="setQLAmount(10000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#D1FAE5] text-xs font-semibold text-slate-700">₹10,000</button>
-            <button type="button" onclick="setQLAmount(50000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#D1FAE5] text-xs font-semibold text-slate-700">₹50,000</button>
-          </div>
-        </div>
-
-        <div>
-          <input type="text" id="ql-party" list="party-datalist" placeholder="Party name (optional — e.g. Ramesh)"
-            class="w-full px-4 py-3 text-base bg-[#F6F9F7] border border-slate-200 rounded-xl focus:outline-none focus:border-[#059669] focus:bg-white" />
-          <datalist id="party-datalist"></datalist>
-          <div id="ql-party-chips" class="flex flex-wrap gap-1.5 mt-2"></div>
         </div>
 
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
@@ -208,55 +158,80 @@
           <button type="button" id="ql-status-due" onclick="setQLStatus('due')" class="py-2 rounded-xl text-sm font-bold transition">⏱ Due / Pending</button>
         </div>
 
-        <div id="ql-payment-section" class="space-y-2.5">
-          <div class="grid grid-cols-4 gap-1.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Amount (₹)</label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-extrabold text-emerald-700">₹</span>
+            <input type="number" step="0.01" min="0.01" id="ql-amount" required placeholder="0"
+              class="w-full pl-11 pr-4 py-3.5 text-2xl font-extrabold text-[#064E3B] bg-[#F6F9F7] border-2 border-slate-200 rounded-2xl focus:outline-none focus:border-[#059669] focus:bg-white tabular-nums" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Party Name</label>
+          <input type="text" id="ql-party" list="party-datalist" placeholder="Optional (e.g., Ramesh Kumar)"
+            class="w-full px-4 py-3 text-base bg-[#F6F9F7] border border-slate-200 rounded-xl focus:outline-none focus:border-[#059669] focus:bg-white" />
+          <datalist id="party-datalist"></datalist>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Which Book?</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-qbook="sales" onclick="setQLBook('sales')" class="ql-book-btn py-2 px-1 rounded-xl border text-xs font-bold transition">Sales</button>
+            <button type="button" data-qbook="purchases" onclick="setQLBook('purchases')" class="ql-book-btn py-2 px-1 rounded-xl border text-xs font-bold transition">Purchases</button>
+            <button type="button" data-qbook="business" onclick="setQLBook('business')" class="ql-book-btn py-2 px-1 rounded-xl border text-xs font-bold transition">Business</button>
+            <button type="button" data-qbook="personal" onclick="setQLBook('personal')" class="ql-book-btn py-2 px-1 rounded-xl border text-xs font-bold transition">Personal</button>
+          </div>
+        </div>
+
+        <div id="ql-tax-wrap" class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="text-sm font-bold text-[#064E3B]">Bill Type</p>
+          <div class="flex gap-1.5 bg-white p-1 rounded-xl border border-slate-200">
+            <button type="button" id="ql-tax-pakka" onclick="setQLTax('pakka')" class="px-3 py-1 rounded-lg text-xs font-bold transition">Pakka (GST)</button>
+            <button type="button" id="ql-tax-kaccha" onclick="setQLTax('kaccha')" class="px-3 py-1 rounded-lg text-xs font-bold transition">Kaccha</button>
+          </div>
+        </div>
+
+        <div id="ql-payment-section" class="space-y-3">
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Payment Mode</label>
+          <div class="grid grid-cols-4 gap-2">
             <button type="button" data-qmethod="cash" onclick="setQLMethod('cash')" class="ql-method-btn py-2.5 px-1 rounded-xl border-2 text-xs sm:text-sm font-bold transition">💵 Cash</button>
             <button type="button" data-qmethod="bank" onclick="setQLMethod('bank')" class="ql-method-btn py-2.5 px-1 rounded-xl border-2 text-xs sm:text-sm font-bold transition">🏦 Bank</button>
             <button type="button" data-qmethod="upi" onclick="setQLMethod('upi')" class="ql-method-btn py-2.5 px-1 rounded-xl border-2 text-xs sm:text-sm font-bold transition">📱 UPI</button>
             <button type="button" data-qmethod="cheque" onclick="setQLMethod('cheque')" class="ql-method-btn py-2.5 px-1 rounded-xl border-2 text-xs sm:text-sm font-bold transition">🧾 Cheque</button>
           </div>
-          <div id="ql-account-wrap" class="hidden space-y-1.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div id="ql-account-pills" class="flex flex-wrap gap-1.5"></div>
+          <div id="ql-account-wrap" class="hidden space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-600">Choose Account</label>
+            <div id="ql-account-pills" class="flex flex-wrap gap-2"></div>
           </div>
-          <div id="ql-cheque-wrap" class="hidden space-y-2 p-3 rounded-xl bg-amber-50/80 border border-amber-200">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input type="text" id="ql-cheque-no" placeholder="Cheque No." class="w-full px-3 py-2 text-sm bg-white border border-amber-200 rounded-lg" />
-              <input type="text" id="ql-cheque-bank" placeholder="Bank Name" class="w-full px-3 py-2 text-sm bg-white border border-amber-200 rounded-lg" />
-              <input type="date" id="ql-cheque-date" class="w-full px-3 py-2 text-sm bg-white border border-amber-200 rounded-lg" />
+          <div id="ql-cheque-wrap" class="hidden space-y-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="grid grid-cols-3 gap-2">
+              <input type="text" id="ql-cheque-no" placeholder="Cheque No." class="w-full px-2.5 py-2 text-xs bg-white border border-amber-200 rounded-lg" />
+              <input type="text" id="ql-cheque-bank" placeholder="Bank Name" class="w-full px-2.5 py-2 text-xs bg-white border border-amber-200 rounded-lg" />
+              <input type="date" id="ql-cheque-date" class="w-full px-2.5 py-2 text-xs bg-white border border-amber-200 rounded-lg" />
             </div>
           </div>
         </div>
 
-        <button type="button" onclick="toggleQLMore()" id="ql-more-btn" class="w-full py-2 text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center justify-center gap-1">
-          <span>+ More details (Book, Bill Type, Date, Note)</span>
-        </button>
-
-        <div id="ql-more-wrap" class="hidden space-y-3 pt-2 border-t border-slate-100">
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button type="button" data-qbook="sales" onclick="setQLBook('sales')" class="ql-book-btn py-2 px-2 rounded-xl border text-xs font-bold transition">Sales</button>
-            <button type="button" data-qbook="purchases" onclick="setQLBook('purchases')" class="ql-book-btn py-2 px-2 rounded-xl border text-xs font-bold transition">Purchases</button>
-            <button type="button" data-qbook="business" onclick="setQLBook('business')" class="ql-book-btn py-2 px-2 rounded-xl border text-xs font-bold transition">Business</button>
-            <button type="button" data-qbook="personal" onclick="setQLBook('personal')" class="ql-book-btn py-2 px-2 rounded-xl border text-xs font-bold transition">Personal</button>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Date</label>
+            <input type="date" id="ql-date" required class="w-full px-3 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
           </div>
-          <div id="ql-tax-wrap" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span class="text-xs font-bold text-[#064E3B]">Bill Type</span>
-            <div class="flex gap-1 bg-white p-1 rounded-lg border border-slate-200">
-              <button type="button" id="ql-tax-pakka" onclick="setQLTax('pakka')" class="px-2.5 py-1 rounded text-xs font-bold transition">Pakka (GST)</button>
-              <button type="button" id="ql-tax-kaccha" onclick="setQLTax('kaccha')" class="px-2.5 py-1 rounded text-xs font-bold transition">Kaccha</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">Date</label><input type="date" id="ql-date" class="w-full px-3 py-2 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" /></div>
-            <div id="ql-due-date-wrap" class="hidden"><label class="block text-[11px] font-bold text-amber-700 mb-1">Due Date</label><input type="date" id="ql-due-date" class="w-full px-3 py-2 text-sm bg-amber-50 border border-amber-200 rounded-xl" /></div>
-            <div><label class="block text-[11px] font-bold text-slate-500 mb-1">WhatsApp Phone</label><input type="tel" id="ql-phone" placeholder="9876543210" class="w-full px-3 py-2 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input type="text" id="ql-note" placeholder="Bill No. / Note" class="w-full px-3 py-2 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-            <input type="text" id="ql-category" placeholder="Category (optional)" class="w-full px-3 py-2 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
+          <div id="ql-due-date-wrap" class="hidden">
+            <label class="block text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">Due Date</label>
+            <input type="date" id="ql-due-date" class="w-full px-3 py-2.5 text-sm bg-amber-50 border border-amber-200 rounded-xl" />
           </div>
         </div>
 
-        <button type="submit" id="ql-submit-btn" class="w-full py-4 rounded-2xl bg-[#064E3B] hover:bg-[#059669] text-white font-extrabold text-base shadow-md transition active:scale-[0.98]">
+        <div class="grid grid-cols-2 gap-3">
+          <input type="text" id="ql-note" placeholder="Bill No. / Note" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
+          <input type="text" id="ql-category" placeholder="Category (optional)" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
+        </div>
+
+        <input type="tel" id="ql-phone" placeholder="WhatsApp Phone (optional)" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#064E3B] hover:bg-[#059669] text-white font-extrabold text-base shadow-md transition active:scale-[0.98]">
           Save Entry
         </button>
       </form>
@@ -265,23 +240,48 @@
 
   <!-- PARTY MODAL -->
   <div id="party-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto animate-slide-up">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto animate-slide-up">
       <div class="flex items-center justify-between">
         <h3 id="party-modal-title" class="text-lg font-extrabold text-[#064E3B]">Add Party</h3>
         <button onclick="document.getElementById('party-modal').classList.add('hidden')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
       </div>
-      <form onsubmit="handleSaveParty(event)" class="space-y-3.5">
+      <form onsubmit="handleSaveParty(event)" class="space-y-3">
         <input type="hidden" id="pm-id" />
-        <div><label class="block text-xs font-bold text-slate-600 mb-1">Party Name *</label><input id="pm-name" required placeholder="e.g., Ramesh Kumar" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" /></div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold text-slate-600 mb-1">Party Type</label><select id="pm-role" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl"><option value="Supplier">Supplier</option><option value="Customer">Customer</option><option value="Both">Both</option></select></div>
-          <div><label class="block text-xs font-bold text-slate-600 mb-1">Phone (WhatsApp)</label><input id="pm-phone" type="tel" placeholder="9876543210" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" /></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Party Name *</label>
+          <input id="pm-name" required placeholder="e.g., Ramesh Kumar" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold text-slate-600 mb-1">Opening Balance (₹)</label><input id="pm-opening-bal" type="number" step="0.01" min="0" value="0" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl tabular-nums" /></div>
-          <div><label class="block text-xs font-bold text-slate-600 mb-1">Balance Type</label><select id="pm-opening-type" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl"><option value="dene">We Owe</option><option value="lene">To Receive</option></select></div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Party Type</label>
+            <select id="pm-role" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl">
+              <option value="Supplier">Supplier</option>
+              <option value="Customer">Customer</option>
+              <option value="Both">Both</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Phone (WhatsApp)</label>
+            <input id="pm-phone" type="tel" placeholder="9876543210" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
+          </div>
         </div>
-        <div><label class="block text-xs font-bold text-slate-600 mb-1">Notes (optional)</label><input id="pm-notes" placeholder="Address, GST, or reminder" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Opening Balance (₹)</label>
+            <input id="pm-opening-bal" type="number" step="0.01" min="0" value="0" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Balance Type</label>
+            <select id="pm-opening-type" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl">
+              <option value="dene">We Owe</option>
+              <option value="lene">To Receive</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Notes (optional)</label>
+          <input id="pm-notes" placeholder="Address, GST, or reminder" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
+        </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-[#064E3B] hover:bg-[#059669] text-white font-bold text-sm">Save Party</button>
       </form>
     </div>
@@ -296,13 +296,21 @@
       </div>
       <form onsubmit="handleSaveAccount(event)" class="space-y-3">
         <input type="hidden" id="acc-id" />
-        <div><label class="block text-xs font-bold text-slate-600 mb-1">Account Name *</label><input id="acc-name" required placeholder="e.g., SBI Current" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" /></div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div><label class="block text-xs font-bold text-slate-600 mb-1">Bank Name</label><input id="acc-bank" placeholder="e.g., SBI" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" /></div>
-          <div><label class="block text-xs font-bold text-slate-600 mb-1">Last 4 Digits</label><input id="acc-last4" maxlength="4" placeholder="1234" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" /></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Account Name *</label>
+          <input id="acc-name" required placeholder="e.g., SBI Current" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
         </div>
-        <div id="acc-upi-wrap"><label class="block text-xs font-bold text-slate-600 mb-1">Linked UPI IDs (comma separated)</label><input id="acc-upi" placeholder="name@upi" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" /></div>
-        <div><label class="block text-xs font-bold text-slate-600 mb-1">Current Balance (₹)</label><input id="acc-bal" type="number" step="0.01" required value="0" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl tabular-nums" /></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="acc-bank" placeholder="Bank Name" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
+          <input id="acc-last4" maxlength="4" placeholder="Last 4 digits" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
+        </div>
+        <div id="acc-upi-wrap">
+          <input id="acc-upi" placeholder="Linked UPI IDs (comma separated)" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Current Balance (₹)</label>
+          <input id="acc-bal" type="number" step="0.01" required value="0" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl tabular-nums" />
+        </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-[#064E3B] hover:bg-[#059669] text-white font-bold text-sm">Save Account</button>
       </form>
     </div>
@@ -316,173 +324,41 @@
         <button onclick="document.getElementById('transfer-modal').classList.add('hidden')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
       </div>
       <form onsubmit="handleTransfer(event)" class="space-y-3">
-        <div><label class="block text-xs font-bold text-slate-600 mb-1">From Account</label><select id="tr-from" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl"></select></div>
-        <div><label class="block text-xs font-bold text-slate-600 mb-1">To Account</label><select id="tr-to" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl"></select></div>
-        <div><label class="block text-xs font-bold text-slate-600 mb-1">Amount (₹)</label><input id="tr-amt" type="number" step="0.01" min="1" required placeholder="0" class="w-full px-3.5 py-2.5 text-base font-bold bg-[#F6F9F7] border border-slate-200 rounded-xl tabular-nums" /></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">From Account</label>
+          <select id="tr-from" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">To Account</label>
+          <select id="tr-to" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Amount (₹)</label>
+          <input id="tr-amt" type="number" step="0.01" min="1" required placeholder="0" class="w-full px-3.5 py-2.5 text-base font-bold bg-[#F6F9F7] border border-slate-200 rounded-xl tabular-nums" />
+        </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-[#059669] text-white font-bold text-sm">Transfer Now</button>
       </form>
-    </div>
-  </div>
-
-  <!-- AUTH / CLOUD SYNC MODAL -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-[#064E3B]">Cloud Sync Account</h3>
-        <button onclick="document.getElementById('auth-modal').classList.add('hidden')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-      <div id="auth-signed-in" class="hidden space-y-3 text-center">
-        <div class="p-4 rounded-2xl bg-[#ECFDF5] border border-[#D1FAE5]">
-          <p class="text-xs font-bold text-emerald-700">Synced with Cloud</p>
-          <p id="auth-user-email" class="text-sm font-extrabold text-[#064E3B] mt-1 break-all"></p>
-        </div>
-        <button onclick="handleSignOut()" class="w-full py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm border border-rose-200">Sign Out</button>
-      </div>
-      <div id="auth-signed-out" class="space-y-3">
-        <button onclick="handleGoogleSignIn()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm flex items-center justify-center gap-2">
-          <span>Continue with Google</span>
-        </button>
-        <div class="text-center text-xs text-slate-400 font-semibold">OR MOBILE + PASSWORD</div>
-        <form onsubmit="handleMobileAuth(event)" class="space-y-2.5">
-          <input id="auth-mobile" type="tel" required placeholder="10-digit Mobile Number" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-          <input id="auth-password" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-          <button type="submit" class="w-full py-3 rounded-xl bg-[#064E3B] hover:bg-[#059669] text-white font-bold text-sm">Sign In / Create Account</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- IN-APP CONFIRMATION MODAL (No window.confirm) -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4 animate-fade-in">
-    <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl p-5 space-y-4">
-      <div>
-        <h3 id="confirm-title" class="text-base font-extrabold text-[#064E3B]">Are you sure?</h3>
-        <p id="confirm-msg" class="text-xs text-slate-600 mt-1">This action can be undone for 10 seconds.</p>
-      </div>
-      <div class="flex gap-2">
-        <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">Cancel</button>
-        <button type="button" id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Confirm</button>
-      </div>
     </div>
   </div>
 
   <input type="file" id="json-restore-input" accept=".json" class="hidden" onchange="handleRestoreJSON(event)" />
 
   <script>
-    // =========================================================================
-    // FIREBASE CONFIGURATION (settl-9642)
-    // =========================================================================
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyB4lH00jTs3B6AzX7kv07w9_RVLibnbJaM",
-      authDomain: "settl-9642.firebaseapp.com",
-      projectId: "settl-9642",
-      storageBucket: "settl-9642.firebasestorage.app",
-      messagingSenderId: "159716307903",
-      appId: "1:159716307903:web:a3473d48bfaeb7e2cc270a",
-      measurementId: "G-TYRH4SG14C"
-    };
-
-    let fbAuth = null, fbDb = null, currentUser = null, unsubCloud = null;
-    try {
-      if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes('PASTE_')) {
-        firebase.initializeApp(FIREBASE_CONFIG);
-        fbAuth = firebase.auth();
-        fbDb = firebase.firestore();
-        fbAuth.onAuthStateChanged(user => {
-          currentUser = user;
-          updateAuthUI();
-          if (user) startCloudSync(user.uid);
-          else if (unsubCloud) { unsubCloud(); unsubCloud = null; }
-        });
-      }
-    } catch (e) { console.warn('Firebase init skipped:', e); }
-
-    function updateAuthUI() {
-      const lbl = document.getElementById('auth-btn-label');
-      const syncTxt = document.getElementById('sync-status-text');
-      const inBox = document.getElementById('auth-signed-in');
-      const outBox = document.getElementById('auth-signed-out');
-      const emailEl = document.getElementById('auth-user-email');
-      if (currentUser) {
-        if (lbl) lbl.textContent = 'Synced';
-        if (syncTxt) syncTxt.textContent = 'Cloud sync active';
-        if (inBox) inBox.classList.remove('hidden');
-        if (outBox) outBox.classList.add('hidden');
-        if (emailEl) emailEl.textContent = currentUser.email || 'Connected';
-      } else {
-        if (lbl) lbl.textContent = 'Sign In';
-        if (syncTxt) syncTxt.textContent = 'Saved locally on this device';
-        if (inBox) inBox.classList.add('hidden');
-        if (outBox) outBox.classList.remove('hidden');
-      }
-    }
-
-    function openAuthModal() { document.getElementById('auth-modal').classList.remove('hidden'); }
-    function handleGoogleSignIn() {
-      if (!fbAuth) return showToast('Cloud sync not configured.', 'error');
-      const provider = new firebase.auth.GoogleAuthProvider();
-      fbAuth.signInWithPopup(provider).then(() => {
-        document.getElementById('auth-modal').classList.add('hidden');
-        showToast('Signed in with Google!', 'success');
-      }).catch(err => showToast(err.message || 'Sign-in failed', 'error'));
-    }
-    function handleMobileAuth(e) {
-      e.preventDefault();
-      if (!fbAuth) return showToast('Cloud sync not configured.', 'error');
-      const phone = document.getElementById('auth-mobile').value.replace(/\D/g, '');
-      const pass = document.getElementById('auth-password').value;
-      if (phone.length < 10) return showToast('Enter a valid 10-digit mobile number', 'warning');
-      const email = `${phone}@settl.app`;
-      fbAuth.signInWithEmailAndPassword(email, pass)
-        .then(() => { document.getElementById('auth-modal').classList.add('hidden'); showToast('Signed in!', 'success'); })
-        .catch(() => fbAuth.createUserWithEmailAndPassword(email, pass)
-          .then(() => { document.getElementById('auth-modal').classList.add('hidden'); showToast('Account created & synced!', 'success'); })
-          .catch(err => showToast(err.message || 'Login failed', 'error')));
-    }
-    function handleSignOut() {
-      if (fbAuth) fbAuth.signOut().then(() => { document.getElementById('auth-modal').classList.add('hidden'); showToast('Signed out', 'info'); });
-    }
-    function startCloudSync(uid) {
-      if (!fbDb) return;
-      if (unsubCloud) unsubCloud();
-      unsubCloud = fbDb.collection('users').doc(uid).onSnapshot(doc => {
-        if (doc.exists && doc.data().stateJson) {
-          try {
-            const remote = JSON.parse(doc.data().stateJson);
-            if (remote && remote.accounts && remote.transactions) {
-              state = remote;
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              renderAll();
-            }
-          } catch (e) { console.warn(e); }
-        } else {
-          pushToCloud();
-        }
-      }, err => console.warn('Cloud sync error:', err));
-    }
-    function pushToCloud() {
-      if (fbDb && currentUser) {
-        fbDb.collection('users').doc(currentUser.uid).set({ stateJson: JSON.stringify(state), updatedAt: Date.now() }, { merge: true }).catch(e => console.warn(e));
-      }
-    }
-
-    // =========================================================================
-    // CONSTANTS & UTILITIES
-    // =========================================================================
     const STORAGE_KEY = 'settl_clean_v2';
-    const NAV_ITEMS = [
-      { id: 'overview', label: 'Home', short: 'Home', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>` },
-      { id: 'search', label: 'Search', short: 'Search', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>` },
-      { id: 'personal', label: 'Personal', short: 'Personal', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>` },
-      { id: 'business', label: 'Business', short: 'Business', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/></svg>` },
-      { id: 'sales', label: 'Sales', short: 'Sales', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/></svg>` },
-      { id: 'purchases', label: 'Purchases', short: 'Purchase', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/></svg>` },
-      { id: 'parties', label: 'Parties', short: 'Parties', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>` },
-      { id: 'accounts', label: 'Accounts', short: 'Accounts', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>` },
-      { id: 'settings', label: 'Settings', short: 'Settings', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>` },
-    ];
-    const BOOK_LABELS = { sales: 'Sales', purchases: 'Purchases', business: 'Business', personal: 'Personal', all: 'All Transactions' };
+    const LAST_TAB_KEY = 'settl_last_active_tab';
 
+    const NAV_ITEMS = [
+      { id: 'overview', label: 'Home', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>` },
+      { id: 'personal', label: 'Personal', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>` },
+      { id: 'business', label: 'Business', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/></svg>` },
+      { id: 'sales', label: 'Sales', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/></svg>` },
+      { id: 'purchases', label: 'Purchases', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/></svg>` },
+      { id: 'parties', label: 'Parties', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>` },
+      { id: 'accounts', label: 'Accounts', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>` },
+      { id: 'settings', label: 'Settings', icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>` },
+    ];
+
+    const BOOK_LABELS = { sales: 'Sales', purchases: 'Purchases', business: 'Business', personal: 'Personal' };
     const todayStr = () => new Date().toISOString().split('T')[0];
     const addDaysStr = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().split('T')[0]; };
 
@@ -491,13 +367,16 @@
       const sign = n < 0 ? '-' : '';
       return sign + '₹' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
+
     function formatDateNice(dateStr) {
       if (!dateStr) return '';
       if (dateStr === todayStr()) return 'Today';
       if (dateStr === addDaysStr(-1)) return 'Yesterday';
       if (dateStr === addDaysStr(1)) return 'Tomorrow';
-      return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
     }
+
     function getDefaultState() {
       return {
         accounts: [{ id: 'cash', name: 'Cash in Hand', type: 'cash', bankName: '', last4: '', balance: 0, upiHandles: [] }],
@@ -505,9 +384,10 @@
         transactions: [],
         openingCashToday: 0,
         lastClosedDate: todayStr(),
-        prefs: { appSubtitle: 'Business & Personal', defaultTab: 'overview', defaultTax: 'pakka', defaultWaLang: 'en', textSize: 'normal' }
+        prefs: { appSubtitle: 'Business & Personal', defaultTab: 'overview', defaultTax: 'pakka', defaultWaLang: 'en', textSize: 'normal' },
       };
     }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -520,94 +400,59 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
       return def;
     }
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      pushToCloud();
-    }
 
     let state = loadState();
     function getPrefs() {
       if (!state.prefs) state.prefs = getDefaultState().prefs;
       return state.prefs;
     }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
-    let activeTab = getPrefs().defaultTab || 'overview';
+    let activeTab = localStorage.getItem(LAST_TAB_KEY) || getPrefs().defaultTab || 'overview';
+    let tabHistory = [];
     let bookTaxFilter = 'all';
     let summaryMode = false;
     let partyFilter = 'all';
     let partySearch = '';
     let selectedPartyName = '';
     let ledgerFilters = { search: '' };
-    let homeSearch = '';
-    let accountSearch = '';
-    let globalSearch = { query: '', period: 'all', from: '', to: '' };
-    let editingTxId = null;
     let ql = { direction: 'income', status: 'paid', book: 'sales', tax: 'pakka', method: 'cash', accountId: 'cash', isSettlement: false };
-    let undoSnapshot = null, undoTimer = null;
+    let undoSnapshot = null;
+    let undoTimer = null;
     let confirmCallback = null;
 
-    // =========================================================================
-    // IN-APP CONFIRM MODAL & TOAST
-    // =========================================================================
-    function openConfirmModal(title, msg, onConfirm) {
-      document.getElementById('confirm-title').textContent = title || 'Are you sure?';
-      document.getElementById('confirm-msg').textContent = msg || 'This action can be undone for 10 seconds.';
-      confirmCallback = onConfirm;
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onOk;
       document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (cb) cb();
+      };
     }
-    function closeConfirmModal() {
-      confirmCallback = null;
+    function closeConfirm() {
       document.getElementById('confirm-modal').classList.add('hidden');
-    }
-    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-      const fn = confirmCallback;
-      closeConfirmModal();
-      if (typeof fn === 'function') fn();
-    });
-
-    function showToast(msg, tone = 'info', allowUndo = false) {
-      const container = document.getElementById('toast-container');
-      const tones = { success: 'bg-[#064E3B] text-white', warning: 'bg-amber-600 text-white', error: 'bg-rose-700 text-white', info: 'bg-slate-900 text-white' };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto w-full px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center justify-between gap-3 animate-slide-up ${tones[tone] || tones.info}`;
-      el.innerHTML = `<span class="leading-snug">${msg}</span>` + (allowUndo ? `<button onclick="performUndo()" class="shrink-0 px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold uppercase">Undo</button>` : '');
-      container.innerHTML = '';
-      container.appendChild(el);
-      if (undoTimer) clearTimeout(undoTimer);
-      undoTimer = setTimeout(() => { el.remove(); if (allowUndo) undoSnapshot = null; }, allowUndo ? 10000 : 3500);
-    }
-    function snapshotForUndo() { undoSnapshot = JSON.stringify(state); }
-    function performUndo() {
-      if (!undoSnapshot) return;
-      state = JSON.parse(undoSnapshot); undoSnapshot = null;
-      saveState(); renderAll();
-      showToast('Undone! Previous state restored.', 'success');
+      confirmCallback = null;
     }
 
-    // =========================================================================
-    // PARTY LEDGER ENGINE (Positive = We Owe, Negative = To Receive)
-    // =========================================================================
     function getPartyLedger(partyName) {
       const meta = (state.parties || []).find(p => p.name.toLowerCase() === (partyName || '').toLowerCase()) || {};
       const openingBal = Number(meta.openingBalance || 0);
       const openingSigned = meta.openingType === 'lene' ? -openingBal : openingBal;
       const txs = state.transactions
         .filter(t => (t.party || '').toLowerCase() === (partyName || '').toLowerCase())
+        .filter(t => bookTaxFilter === 'all' || t.tax === bookTaxFilter || !t.tax)
         .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-
       let running = openingSigned;
       const rows = txs.map(t => {
         const amt = Number(t.amount) || 0;
         let delta = 0;
-        if (t.status === 'cheque_bounced') {
-          delta = 0;
-        } else if (t.isPartySettlement) {
-          delta = (t.type === 'expense') ? -amt : amt;
-        } else if (t.type === 'expense') {
-          delta = (t.status === 'due') ? amt : -amt;
-        } else if (t.type === 'income') {
-          delta = (t.status === 'due') ? -amt : amt;
-        }
+        if (t.status === 'cheque_bounced') delta = 0;
+        else if (t.isPartySettlement) delta = (t.type === 'expense') ? -amt : amt;
+        else if (t.type === 'expense') delta = (t.status === 'due') ? amt : -amt;
+        else if (t.type === 'income') delta = (t.status === 'due') ? -amt : amt;
         running += delta;
         return { ...t, delta, runningBalance: running };
       });
@@ -622,20 +467,84 @@
         const meta = (state.parties || []).find(p => p.name.toLowerCase() === name.toLowerCase()) || {};
         const { rows, currentBalance } = getPartyLedger(name);
         return {
-          id: meta.id || '', name,
+          id: meta.id || '',
+          name,
           phone: meta.phone || (rows.find(r => r.phone) || {}).phone || '',
           role: meta.role || (currentBalance >= 0 ? 'Supplier' : 'Customer'),
           notes: meta.notes || '',
-          openingBalance: meta.openingBalance || 0, openingType: meta.openingType || 'dene',
-          balance: currentBalance, txCount: rows.length, lastDate: rows.length ? rows[0].date : '',
+          openingBalance: meta.openingBalance || 0,
+          openingType: meta.openingType || 'dene',
+          balance: currentBalance,
+          txCount: rows.length,
         };
       }).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance) || a.name.localeCompare(b.name));
     }
 
-    // =========================================================================
-    // NAVIGATION & RENDERING
-    // =========================================================================
-    function switchTab(tab) { activeTab = tab; ledgerFilters.search = ''; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function showToast(msg, tone = 'info', allowUndo = false) {
+      const container = document.getElementById('toast-container');
+      const tones = { success: 'bg-[#064E3B] text-white', warning: 'bg-amber-600 text-white', error: 'bg-rose-700 text-white', info: 'bg-slate-900 text-white' };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto w-full px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center justify-between gap-3 animate-slide-up ${tones[tone] || tones.info}`;
+      el.innerHTML = `<span class="leading-snug">${msg}</span>` + (allowUndo ? `<button onclick="performUndo()" class="shrink-0 px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold uppercase">Undo</button>` : '');
+      container.innerHTML = '';
+      container.appendChild(el);
+      if (undoTimer) clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => { el.remove(); if (allowUndo) undoSnapshot = null; }, allowUndo ? 10000 : 3500);
+    }
+
+    function snapshotForUndo() { undoSnapshot = JSON.stringify(state); }
+    function performUndo() {
+      if (!undoSnapshot) return;
+      state = JSON.parse(undoSnapshot);
+      undoSnapshot = null;
+      saveState();
+      renderAll();
+      showToast('Undone! Previous state restored.', 'success', false);
+    }
+
+    function openDrawer() {
+      document.getElementById('app-sidebar').classList.remove('-translate-x-full');
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+    }
+    function closeDrawer() {
+      document.getElementById('app-sidebar').classList.add('-translate-x-full');
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+    }
+
+    function switchTab(tab, fromPop = false) {
+      closeDrawer();
+      if (tab !== activeTab && !fromPop) {
+        tabHistory.push(activeTab);
+        try { history.pushState({ tab }, '', '#' + tab); } catch (e) {}
+      }
+      activeTab = tab;
+      localStorage.setItem(LAST_TAB_KEY, tab);
+      ledgerFilters.search = '';
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('popstate', () => {
+      const openModals = ['confirm-modal', 'quick-log-modal', 'party-modal', 'account-modal', 'transfer-modal'];
+      for (const id of openModals) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          el.classList.add('hidden');
+          try { history.pushState({ tab: activeTab }, '', '#' + activeTab); } catch (e) {}
+          return;
+        }
+      }
+      const sb = document.getElementById('app-sidebar');
+      if (sb && !sb.classList.contains('-translate-x-full')) {
+        closeDrawer();
+        try { history.pushState({ tab: activeTab }, '', '#' + activeTab); } catch (e) {}
+        return;
+      }
+      if (tabHistory.length > 0) switchTab(tabHistory.pop(), true);
+      else if (activeTab !== 'overview') switchTab('overview', true);
+      else try { history.pushState({ tab: 'overview' }, '', '#overview'); } catch (e) {}
+    });
+
     function toggleSummaryMode() {
       summaryMode = !summaryMode;
       const lbl = document.getElementById('summary-mode-label');
@@ -646,20 +555,13 @@
 
     function renderNav() {
       const dNav = document.getElementById('desktop-nav');
-      const mNav = document.getElementById('mobile-nav');
       dNav.innerHTML = NAV_ITEMS.map(item => {
         const active = !summaryMode && activeTab === item.id;
         return `<button onclick="if(summaryMode)summaryMode=false;switchTab('${item.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition ${active ? 'bg-[#ECFDF5] text-[#064E3B] border border-[#D1FAE5]' : 'text-slate-600 hover:bg-slate-50 hover:text-[#064E3B]'}">${item.icon}<span class="truncate">${item.label}</span></button>`;
       }).join('');
-      mNav.innerHTML = NAV_ITEMS.slice(0, 6).map(item => {
-        const active = !summaryMode && activeTab === item.id;
-        return `<button onclick="if(summaryMode)summaryMode=false;switchTab('${item.id}')" class="flex flex-col items-center justify-center min-w-[54px] flex-1 py-1 rounded-xl ${active ? 'text-[#059669]' : 'text-slate-500'}"><div class="p-1 rounded-lg ${active ? 'bg-[#ECFDF5]' : ''}">${item.icon}</div><span class="text-[10px] font-bold mt-0.5 leading-none">${item.short}</span></button>`;
-      }).join('');
 
       const titles = {
         overview: ['Home', 'Daily cash drawer, dues & business summary'],
-        search: ['Search', 'Find entries by party name, date, or time period'],
-        all: ['All Transactions', 'Search and edit every entry across all books'],
         personal: ['Personal', 'Household, medical & personal family expenses'],
         business: ['Business', 'Operating expenses: labor, freight, rent & utilities'],
         sales: ['Sales', 'Standalone sales register — Pakka (GST) & Kaccha'],
@@ -668,131 +570,54 @@
         accounts: ['Accounts', 'Cash, banks, linked UPI IDs & transfers'],
         settings: ['Settings', 'Customize app name, defaults, text size & backups'],
       };
-      const pair = summaryMode ? ['Read-Only Summary', 'Editing locked — safe health overview'] : (titles[activeTab] || titles.overview);
-      document.getElementById('header-title').textContent = pair[0];
-      document.getElementById('header-subtitle').textContent = pair[1];
+      if (summaryMode) {
+        document.getElementById('header-title').textContent = 'Read-Only Summary';
+        document.getElementById('header-subtitle').textContent = 'Editing locked — safe health overview';
+      } else {
+        const pair = titles[activeTab] || titles.overview;
+        document.getElementById('header-title').textContent = pair[0];
+        document.getElementById('header-subtitle').textContent = pair[1];
+      }
       const prefs = getPrefs();
       const brandSub = document.getElementById('brand-subtitle');
       if (brandSub) brandSub.textContent = prefs.appSubtitle || 'Business & Personal';
       document.documentElement.style.fontSize = prefs.textSize === 'large' ? '17px' : prefs.textSize === 'xl' ? '19px' : '15px';
-
-      const pendingCount = state.transactions.filter(t => t.status === 'due' || t.status === 'cheque_pending').length;
+      const duesCount = state.transactions.filter(t => t.status === 'due').length;
+      const chqCount = state.transactions.filter(t => t.status === 'cheque_pending').length;
       const badge = document.getElementById('bell-badge');
-      if (pendingCount > 0) { badge.textContent = pendingCount; badge.classList.remove('hidden'); }
-      else badge.classList.add('hidden');
+      if (duesCount + chqCount > 0) {
+        badge.textContent = duesCount + chqCount;
+        badge.classList.remove('hidden');
+      } else badge.classList.add('hidden');
     }
 
     function renderAll() {
       renderNav();
       const main = document.getElementById('main-content');
-      if (!main) return;
       if (summaryMode) { main.innerHTML = renderReadOnlySummary(); return; }
       if (activeTab === 'overview') main.innerHTML = renderOverview();
-      else if (activeTab === 'search') main.innerHTML = renderSearchView();
-      else if (activeTab === 'all') main.innerHTML = renderLedgerView('all');
       else if (activeTab === 'parties') main.innerHTML = renderPartiesView();
       else if (activeTab === 'accounts') main.innerHTML = renderAccountsView();
       else if (activeTab === 'settings') main.innerHTML = renderSettingsView();
       else main.innerHTML = renderLedgerView(activeTab);
     }
 
-    // =========================================================================
-    // SEARCH TAB
-    // =========================================================================
-    function setSearchPeriod(period) {
-      globalSearch.period = period;
-      const today = todayStr();
-      if (period === 'all') { globalSearch.from = ''; globalSearch.to = ''; }
-      else if (period === 'today') { globalSearch.from = today; globalSearch.to = today; }
-      else if (period === '7d') { globalSearch.from = addDaysStr(-6); globalSearch.to = today; }
-      else if (period === '30d') { globalSearch.from = addDaysStr(-29); globalSearch.to = today; }
-      else if (period === 'month') {
-        const d = new Date();
-        globalSearch.from = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-        globalSearch.to = today;
-      }
-      renderAll();
-    }
-    function clearGlobalSearch() { globalSearch = { query: '', period: 'all', from: '', to: '' }; renderAll(); }
-
-    function renderSearchView() {
-      const q = (globalSearch.query || '').toLowerCase().trim();
-      let txs = [...state.transactions];
-      if (q) {
-        txs = txs.filter(t =>
-          (t.party || '').toLowerCase().includes(q) ||
-          (t.note || '').toLowerCase().includes(q) ||
-          (t.category || '').toLowerCase().includes(q) ||
-          (BOOK_LABELS[t.book] || '').toLowerCase().includes(q) ||
-          String(t.amount || '').includes(q)
-        );
-      }
-      if (globalSearch.from) txs = txs.filter(t => (t.date || '') >= globalSearch.from);
-      if (globalSearch.to) txs = txs.filter(t => (t.date || '') <= globalSearch.to);
-      txs.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-
-      const totalIn = txs.filter(t => t.type === 'income' && t.status !== 'cheque_bounced').reduce((s, t) => s + Number(t.amount || 0), 0);
-      const totalOut = txs.filter(t => t.type === 'expense' && t.status !== 'cheque_bounced').reduce((s, t) => s + Number(t.amount || 0), 0);
-
-      return `
-        <div class="space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-xs">
-            <div class="flex gap-2">
-              <input type="search" value="${globalSearch.query}" oninput="globalSearch.query=this.value;renderAll()" placeholder="Search by party name, note, book or amount..." class="flex-1 px-4 py-3 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl focus:outline-none focus:border-[#059669]" />
-              <button onclick="clearGlobalSearch()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0">Clear</button>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${[['all','All Time'],['today','Today'],['7d','Last 7 Days'],['month','This Month'],['30d','Last 30 Days']].map(([k,l]) => `<button onclick="setSearchPeriod('${k}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${globalSearch.period===k?'bg-[#064E3B] text-white border-[#064E3B]':'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${l}</button>`).join('')}
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 pt-1">
-              <div><label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">From Date</label><input type="date" value="${globalSearch.from}" onchange="globalSearch.period='custom';globalSearch.from=this.value;renderAll()" class="w-full px-3 py-2 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" /></div>
-              <div><label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">To Date</label><input type="date" value="${globalSearch.to}" onchange="globalSearch.period='custom';globalSearch.to=this.value;renderAll()" class="w-full px-3 py-2 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" /></div>
-            </div>
-          </div>
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="bg-white rounded-2xl border border-slate-200 p-3.5"><p class="text-[11px] font-bold text-slate-500">Total In</p><p class="text-base sm:text-lg font-extrabold text-[#059669] tabular-nums">${formatINR(totalIn)}</p></div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-3.5"><p class="text-[11px] font-bold text-slate-500">Total Out</p><p class="text-base sm:text-lg font-extrabold text-rose-700 tabular-nums">${formatINR(totalOut)}</p></div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-3.5"><p class="text-[11px] font-bold text-slate-500">Net</p><p class="text-base sm:text-lg font-extrabold text-[#064E3B] tabular-nums">${formatINR(totalIn - totalOut)}</p></div>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-            <p class="text-xs font-bold text-slate-500 mb-2">${txs.length} matching entr${txs.length === 1 ? 'y' : 'ies'}</p>
-            ${txs.length ? `<div class="divide-y divide-slate-100">${txs.map(renderTxRow).join('')}</div>` : `<div class="py-10 text-center text-sm text-slate-400">No entries match your search or date range.</div>`}
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // HOME / OVERVIEW
-    // =========================================================================
     function renderOverview() {
       const cashAcc = state.accounts.find(a => a.id === 'cash') || { balance: 0 };
       const bankTotal = state.accounts.filter(a => a.id !== 'cash').reduce((s, a) => s + Number(a.balance || 0), 0);
       const totalBalance = Number(cashAcc.balance || 0) + bankTotal;
-      const today = todayStr();
-      const cashInToday = state.transactions.filter(t => t.date === today && t.type === 'income' && t.method === 'cash' && t.status !== 'due' && t.status !== 'cheque_bounced').reduce((s, t) => s + Number(t.amount || 0), 0);
-      const cashOutToday = state.transactions.filter(t => t.date === today && t.type === 'expense' && t.method === 'cash' && t.status !== 'due' && t.status !== 'cheque_bounced').reduce((s, t) => s + Number(t.amount || 0), 0);
-      const expectedGalla = Number(state.openingCashToday || 0) + cashInToday - cashOutToday;
-
       const summaries = getAllPartySummaries();
       const totalToReceive = summaries.filter(p => p.balance < 0).reduce((s, p) => s + Math.abs(p.balance), 0);
       const totalWeOwe = summaries.filter(p => p.balance > 0).reduce((s, p) => s + p.balance, 0);
       const pendingDues = state.transactions.filter(t => t.status === 'due');
       const pendingCheques = state.transactions.filter(t => t.status === 'cheque_pending');
-
-      const q = (homeSearch || '').toLowerCase();
-      let recentTxs = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-      if (q) {
-        recentTxs = recentTxs.filter(t => (t.party||'').toLowerCase().includes(q) || (t.note||'').toLowerCase().includes(q) || String(t.amount||'').includes(q));
-      } else {
-        recentTxs = recentTxs.slice(0, 6);
-      }
+      const recentTxs = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0, 8);
 
       return `
         <div class="space-y-5">
           <div class="grid grid-cols-2 gap-3">
-            <button onclick="openQuickLog('income')" class="py-4 px-4 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-base shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98]"><span class="text-xl leading-none">↓</span> Money In</button>
-            <button onclick="openQuickLog('expense')" class="py-4 px-4 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 border-2 border-rose-200 font-extrabold text-base flex items-center justify-center gap-2 transition active:scale-[0.98]"><span class="text-xl leading-none">↑</span> Money Out</button>
+            <button onclick="openQuickLog('income')" class="py-4 px-4 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-base shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">↓ Money In</button>
+            <button onclick="openQuickLog('expense')" class="py-4 px-4 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 border-2 border-rose-200 font-extrabold text-base flex items-center justify-center gap-2 transition active:scale-[0.98]">↑ Money Out</button>
           </div>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="bg-[#064E3B] text-white rounded-2xl p-4 shadow-sm">
@@ -800,43 +625,28 @@
               <p class="text-xl sm:text-2xl font-extrabold mt-1 tabular-nums">${formatINR(totalBalance)}</p>
               <p class="text-[11px] text-emerald-200/80 mt-1">Cash ${formatINR(cashAcc.balance)} · Bank ${formatINR(bankTotal)}</p>
             </div>
-            <div class="bg-white border border-slate-200 rounded-2xl p-4"><p class="text-xs font-bold text-emerald-700">To Receive</p><p class="text-xl sm:text-2xl font-extrabold text-[#064E3B] mt-1 tabular-nums">${formatINR(totalToReceive)}</p><p class="text-[11px] text-slate-500 mt-1">From customers</p></div>
-            <div class="bg-white border border-slate-200 rounded-2xl p-4"><p class="text-xs font-bold text-rose-700">We Owe</p><p class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-1 tabular-nums">${formatINR(totalWeOwe)}</p><p class="text-[11px] text-slate-500 mt-1">To suppliers</p></div>
-            <div class="bg-white border border-slate-200 rounded-2xl p-4"><p class="text-xs font-bold text-amber-700">Pending Items</p><p class="text-xl sm:text-2xl font-extrabold text-[#064E3B] mt-1 tabular-nums">${pendingDues.length + pendingCheques.length}</p><p class="text-[11px] text-slate-500 mt-1">${pendingDues.length} dues · ${pendingCheques.length} cheques</p></div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-base font-extrabold text-[#064E3B]">Daily Cash Drawer Check</h3><p class="text-xs text-slate-500">Opening ${formatINR(state.openingCashToday || 0)} + In ${formatINR(cashInToday)} − Out ${formatINR(cashOutToday)}</p></div>
-              <div class="text-right"><p class="text-[11px] font-bold text-slate-500 uppercase">Expected Cash</p><p class="text-xl font-extrabold text-[#059669] tabular-nums">${formatINR(expectedGalla)}</p></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4">
+              <p class="text-xs font-bold text-emerald-700">To Receive</p>
+              <p class="text-xl sm:text-2xl font-extrabold text-[#064E3B] mt-1 tabular-nums">${formatINR(totalToReceive)}</p>
             </div>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="galla-actual-input" type="number" step="1" placeholder="Enter actual cash in drawer" oninput="updateGallaDiff(${expectedGalla})" class="flex-1 px-4 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl tabular-nums focus:outline-none focus:border-[#059669]" />
-              <div id="galla-diff-badge" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center sm:min-w-[140px]">Enter count</div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4">
+              <p class="text-xs font-bold text-rose-700">We Owe</p>
+              <p class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-1 tabular-nums">${formatINR(totalWeOwe)}</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4">
+              <p class="text-xs font-bold text-amber-700">Pending Items</p>
+              <p class="text-xl sm:text-2xl font-extrabold text-[#064E3B] mt-1 tabular-nums">${pendingDues.length + pendingCheques.length}</p>
             </div>
           </div>
-
           <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center justify-between">
               <h3 class="text-base font-extrabold text-[#064E3B]">Recent Transactions</h3>
-              <button onclick="switchTab('all')" class="text-xs font-bold text-[#059669] hover:underline">View All</button>
+              <button onclick="switchTab('sales')" class="text-xs font-bold text-[#059669] hover:underline">Sales</button>
             </div>
-            <input type="search" value="${homeSearch}" oninput="homeSearch=this.value;renderAll()" placeholder="Search transactions by party, note or amount..." class="w-full px-4 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl focus:outline-none focus:border-[#059669]" />
-            ${recentTxs.length ? `<div class="divide-y divide-slate-100">${recentTxs.map(renderTxRow).join('')}</div>` : `<div class="py-8 text-center text-sm text-slate-400">No transactions yet. Tap <strong>Money In / Out</strong> to start!</div>`}
+            ${recentTxs.length ? `<div class="divide-y divide-slate-100">${recentTxs.map(renderTxRow).join('')}</div>` : `<div class="py-8 text-center text-sm text-slate-400">No transactions yet.</div>`}
           </div>
         </div>
       `;
-    }
-
-    function updateGallaDiff(expected) {
-      const val = parseFloat(document.getElementById('galla-actual-input').value);
-      const badge = document.getElementById('galla-diff-badge');
-      if (!badge) return;
-      if (isNaN(val)) { badge.textContent = 'Enter count'; badge.className = 'px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center sm:min-w-[140px]'; return; }
-      const diff = val - expected;
-      if (diff === 0) { badge.textContent = 'Matched ✓'; badge.className = 'px-4 py-2.5 rounded-xl bg-[#ECFDF5] text-[#059669] text-xs font-extrabold flex items-center justify-center sm:min-w-[140px]'; }
-      else if (diff < 0) { badge.textContent = `Short ${formatINR(Math.abs(diff))}`; badge.className = 'px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-extrabold flex items-center justify-center sm:min-w-[140px]'; }
-      else { badge.textContent = `Extra ${formatINR(diff)}`; badge.className = 'px-4 py-2.5 rounded-xl bg-amber-50 text-amber-800 text-xs font-extrabold flex items-center justify-center sm:min-w-[140px]'; }
     }
 
     function renderTxRow(t) {
@@ -850,37 +660,30 @@
         : `<span class="px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#064E3B] text-[10px] font-bold">${(t.method || 'cash').toUpperCase()}</span>`;
 
       return `
-        <div onclick="openEditTx('${t.id}')" class="py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/80 px-1 rounded-xl transition">
+        <div onclick="editTransaction('${t.id}')" class="py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/70 rounded-xl px-1.5 -mx-1.5">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <p class="text-sm font-bold text-[#064E3B] truncate">${t.party || t.note || BOOK_LABELS[t.book] || 'Entry'}</p>
               ${statusBadge}
-              ${t.tax ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold uppercase">${t.tax}</span>` : ''}
             </div>
             <p class="text-xs text-slate-500 truncate">${formatDateNice(t.date)} · ${BOOK_LABELS[t.book] || ''}${t.note ? ' · ' + t.note : ''}</p>
           </div>
-          <div class="text-right shrink-0 flex items-center gap-1.5">
+          <div class="text-right shrink-0 flex items-center gap-2">
             <div>
               <p class="text-sm font-extrabold tabular-nums ${isIn ? 'text-[#059669]' : 'text-rose-700'}">${isIn ? '+' : '−'}${formatINR(t.amount)}</p>
               ${t.status === 'due' ? `<button onclick="event.stopPropagation();settleDueQuick('${t.id}')" class="text-[11px] font-bold text-[#059669] hover:underline">Mark Paid</button>` : ''}
             </div>
-            <button onclick="event.stopPropagation();openEditTx('${t.id}')" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-[#059669] hover:bg-emerald-50">✎</button>
             <button onclick="event.stopPropagation();deleteTransaction('${t.id}')" title="Delete" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">✕</button>
           </div>
         </div>
       `;
     }
 
-    // =========================================================================
-    // LEDGER VIEW (All, Personal, Business, Sales, Purchases)
-    // =========================================================================
     function renderLedgerView(book) {
       const q = (ledgerFilters.search || '').toLowerCase();
-      let txs = book === 'all' ? [...state.transactions] : state.transactions.filter(t => t.book === book);
+      let txs = state.transactions.filter(t => t.book === book);
       if ((book === 'sales' || book === 'purchases') && bookTaxFilter !== 'all') txs = txs.filter(t => t.tax === bookTaxFilter);
-      if (q) {
-        txs = txs.filter(t => (t.party||'').toLowerCase().includes(q) || (t.note||'').toLowerCase().includes(q) || (t.category||'').toLowerCase().includes(q) || String(t.amount||'').includes(q));
-      }
+      if (q) txs = txs.filter(t => (t.party || '').toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q) || String(t.amount || '').includes(q));
       txs.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
       const totalIn = txs.filter(t => t.type === 'income' && t.status !== 'cheque_bounced').reduce((s, t) => s + Number(t.amount || 0), 0);
       const totalOut = txs.filter(t => t.type === 'expense' && t.status !== 'cheque_bounced').reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -888,10 +691,10 @@
       return `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <button onclick="openQuickLog('${book === 'sales' ? 'income' : 'expense'}', '${book === 'all' ? 'sales' : book}')" class="px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-sm font-bold">+ Add ${book === 'all' ? 'Entry' : BOOK_LABELS[book]}</button>
+            <button onclick="openQuickLog('${book === 'sales' ? 'income' : 'expense'}', '${book}')" class="px-4 py-2.5 rounded-xl bg-[#059669] text-white text-sm font-bold">+ Add ${BOOK_LABELS[book]}</button>
             ${(book === 'sales' || book === 'purchases') ? `
               <div class="flex bg-white border border-slate-200 rounded-xl p-1 gap-1">
-                ${['all', 'pakka', 'kaccha'].map(v => `<button onclick="setBookTaxFilter('${v}')" class="px-3 py-1.5 rounded-lg text-xs font-bold ${bookTaxFilter === v ? 'bg-[#064E3B] text-white' : 'text-slate-600 hover:bg-slate-50'}">${v === 'pakka' ? 'Pakka (GST)' : v === 'kaccha' ? 'Kaccha' : 'All'}</button>`).join('')}
+                ${['all', 'pakka', 'kaccha'].map(v => `<button onclick="setBookTaxFilter('${v}')" class="px-3 py-1.5 rounded-lg text-xs font-bold capitalize ${bookTaxFilter === v ? 'bg-[#064E3B] text-white' : 'text-slate-600'}">${v === 'pakka' ? 'Pakka (GST)' : v === 'kaccha' ? 'Kaccha' : 'All'}</button>`).join('')}
               </div>` : ''}
           </div>
           <div class="grid grid-cols-3 gap-2.5">
@@ -899,17 +702,14 @@
             <div class="bg-white rounded-2xl border border-slate-200 p-3.5"><p class="text-[11px] font-bold text-slate-500">Total Out</p><p class="text-base sm:text-lg font-extrabold text-rose-700 tabular-nums">${formatINR(totalOut)}</p></div>
             <div class="bg-white rounded-2xl border border-slate-200 p-3.5"><p class="text-[11px] font-bold text-slate-500">Net</p><p class="text-base sm:text-lg font-extrabold text-[#064E3B] tabular-nums">${formatINR(totalIn - totalOut)}</p></div>
           </div>
-          <input type="search" value="${ledgerFilters.search}" oninput="ledgerFilters.search=this.value;renderAll()" placeholder="Search party, note, category or amount..." class="w-full px-4 py-3 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#059669]" />
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-            ${txs.length ? `<div class="divide-y divide-slate-100">${txs.map(renderTxRow).join('')}</div>` : `<div class="py-10 text-center text-sm text-slate-400">No entries found.</div>`}
+          <input type="search" value="${ledgerFilters.search}" oninput="ledgerFilters.search=this.value;renderAll()" placeholder="Search party, note or amount..." class="w-full px-4 py-3 text-sm bg-white border border-slate-200 rounded-xl" />
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            ${txs.length ? `<div class="divide-y divide-slate-100">${txs.map(renderTxRow).join('')}</div>` : `<div class="py-10 text-center text-sm text-slate-400">No entries in ${BOOK_LABELS[book]} yet.</div>`}
           </div>
         </div>
       `;
     }
 
-    // =========================================================================
-    // PARTIES VIEW
-    // =========================================================================
     function renderPartiesView() {
       const summaries = getAllPartySummaries().filter(p => {
         if (partyFilter === 'dene' && p.balance <= 0) return false;
@@ -924,7 +724,7 @@
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-4 space-y-3">
-            <button onclick="openPartyModal()" class="w-full py-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-sm font-bold">+ Add Party</button>
+            <button onclick="openPartyModal()" class="w-full py-3 rounded-xl bg-[#059669] text-white text-sm font-bold">+ Add Party</button>
             <input type="search" value="${partySearch}" oninput="partySearch=this.value;renderAll()" placeholder="Search party..." class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl" />
             <div class="flex gap-1.5">
               ${[['all','All'],['dene','We Owe'],['lene','To Receive']].map(([k,l]) => `<button onclick="partyFilter='${k}';renderAll()" class="flex-1 py-1.5 rounded-lg text-xs font-bold border ${partyFilter===k?'bg-[#064E3B] text-white border-[#064E3B]':'bg-white text-slate-600 border-slate-200'}">${l}</button>`).join('')}
@@ -941,23 +741,19 @@
               `).join('') : `<div class="p-6 text-center text-sm text-slate-400 bg-white rounded-xl border border-slate-200">No parties yet.</div>`}
             </div>
           </div>
-
           <div class="lg:col-span-8">
             ${active ? `
               <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
                 <div class="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h2 class="text-xl font-extrabold text-[#064E3B]">${active.name}</h2>
-                    <p class="text-xs text-slate-500">${active.role}${active.phone ? ' · ' + active.phone : ''}</p>
-                  </div>
+                  <div><h2 class="text-xl font-extrabold text-[#064E3B]">${active.name}</h2><p class="text-xs text-slate-500">${active.role}${active.phone ? ' · ' + active.phone : ''}</p></div>
                   <div class="flex gap-2">
-                    <button onclick="openPartyModal('${active.name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">Edit</button>
-                    <button onclick="deleteParty('${active.name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-50">Delete</button>
+                    <button onclick="openPartyModal('${active.name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">Edit</button>
+                    <button onclick="deleteParty('${active.name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg border border-rose-200 text-xs font-bold text-rose-700">Delete</button>
                   </div>
                 </div>
                 <div class="p-4 rounded-2xl ${ledger.currentBalance > 0 ? 'bg-rose-50 border border-rose-200' : ledger.currentBalance < 0 ? 'bg-[#ECFDF5] border border-[#D1FAE5]' : 'bg-slate-50 border border-slate-200'}">
                   <p class="text-xs font-bold text-slate-600 uppercase">${ledger.currentBalance > 0 ? 'We Owe' : ledger.currentBalance < 0 ? 'To Receive' : 'Settled'}</p>
-                  <p class="text-3xl font-extrabold tabular-nums mt-1 ${ledger.currentBalance > 0 ? 'text-rose-700' : 'text-[#064E3B]'}">${formatINR(Math.abs(ledger.currentBalance))}</p>
+                  <p class="text-3xl font-extrabold tabular-nums mt-1 ${ledger.currentBalance > 0 ? 'text-rose-700' : 'text-[#064E3B]'}">${formatINR(ledger.currentBalance)}</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
                   <button onclick="openQuickLog('expense', 'purchases', '${active.name.replace(/'/g, "\\'")}', true)" class="px-4 py-2.5 rounded-xl bg-[#059669] text-white text-xs sm:text-sm font-bold">Pay / Record Deposit</button>
@@ -966,18 +762,9 @@
                 </div>
                 <div class="divide-y divide-slate-100 pt-2">
                   ${ledger.rows.length ? ledger.rows.map(r => `
-                    <div onclick="openEditTx('${r.id}')" class="py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50 px-1 rounded-xl">
-                      <div>
-                        <p class="text-sm font-bold text-[#064E3B]">${r.note || BOOK_LABELS[r.book] || 'Transaction'}</p>
-                        <p class="text-xs text-slate-500">${formatDateNice(r.date)} · ${(r.method || 'cash').toUpperCase()}</p>
-                      </div>
-                      <div class="text-right flex items-center gap-2">
-                        <div>
-                          <p class="text-sm font-extrabold tabular-nums ${r.type==='income'?'text-[#059669]':'text-rose-700'}">${formatINR(r.amount)}</p>
-                          <p class="text-[11px] text-slate-500 tabular-nums">Bal: ${formatINR(r.runningBalance)}</p>
-                        </div>
-                        <button onclick="event.stopPropagation();openEditTx('${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-[#059669]">✎</button>
-                      </div>
+                    <div onclick="editTransaction('${r.id}')" class="py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50/70 rounded-lg px-1 -mx-1">
+                      <div><p class="text-sm font-bold text-[#064E3B]">${r.note || BOOK_LABELS[r.book] || 'Transaction'}</p><p class="text-xs text-slate-500">${formatDateNice(r.date)} · ${(r.method || 'cash').toUpperCase()}</p></div>
+                      <div class="text-right"><p class="text-sm font-extrabold tabular-nums ${r.type==='income'?'text-[#059669]':'text-rose-700'}">${formatINR(r.amount)}</p><p class="text-[11px] text-slate-500 tabular-nums">Bal: ${formatINR(r.runningBalance)}</p></div>
                     </div>
                   `).join('') : `<p class="py-6 text-center text-sm text-slate-400">No history with ${active.name} yet.</p>`}
                 </div>
@@ -988,30 +775,21 @@
       `;
     }
 
-    // =========================================================================
-    // ACCOUNTS VIEW
-    // =========================================================================
     function renderAccountsView() {
-      const q = (accountSearch || '').toLowerCase();
-      const accs = state.accounts.filter(a => !q || a.name.toLowerCase().includes(q) || (a.bankName||'').toLowerCase().includes(q));
       return `
         <div class="space-y-4">
           <div class="flex flex-wrap gap-2">
             <button onclick="openAccountModal()" class="px-4 py-2.5 rounded-xl bg-[#059669] text-white text-sm font-bold">+ Add Bank Account</button>
             <button onclick="openTransferModal()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-[#064E3B] text-sm font-bold">Transfer Between Accounts</button>
           </div>
-          <input type="search" value="${accountSearch}" oninput="accountSearch=this.value;renderAll()" placeholder="Search accounts..." class="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl" />
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            ${accs.map(a => `
+            ${state.accounts.map(a => `
               <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
                 <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 class="text-base font-extrabold text-[#064E3B]">${a.name}</h3>
-                    <p class="text-xs text-slate-500">${a.id === 'cash' ? 'Physical Cash' : (a.bankName || 'Bank') + (a.last4 ? ' · ••' + a.last4 : '')}</p>
-                  </div>
+                  <div><h3 class="text-base font-extrabold text-[#064E3B]">${a.name}</h3><p class="text-xs text-slate-500">${a.id === 'cash' ? 'Physical Cash' : (a.bankName || 'Bank') + (a.last4 ? ' · ••' + a.last4 : '')}</p></div>
                   <div class="flex gap-1">
-                    <button onclick="openAccountModal('${a.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Edit</button>
-                    ${a.id !== 'cash' ? `<button onclick="deleteAccount('${a.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700">Delete</button>` : ''}
+                    <button onclick="openAccountModal('${a.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">Edit</button>
+                    ${a.id !== 'cash' ? `<button onclick="deleteAccount('${a.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-xs font-bold text-rose-700">Delete</button>` : ''}
                   </div>
                 </div>
                 <p class="text-2xl font-extrabold text-[#064E3B] tabular-nums">${formatINR(a.balance)}</p>
@@ -1030,10 +808,9 @@
       const totalWeOwe = summaries.filter(p => p.balance > 0).reduce((s, p) => s + p.balance, 0);
       return `
         <div class="space-y-4">
-          <div class="p-5 rounded-2xl bg-[#064E3B] text-white">
+          <div class="p-4 rounded-2xl bg-[#064E3B] text-white">
             <p class="text-xs text-emerald-200 font-semibold">Read-Only Health Snapshot</p>
             <p class="text-3xl font-extrabold tabular-nums mt-1">${formatINR(Number(cashAcc.balance || 0) + bankTotal)}</p>
-            <p class="text-xs text-emerald-200 mt-1">Cash ${formatINR(cashAcc.balance)} · Banks ${formatINR(bankTotal)}</p>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div class="bg-white rounded-2xl border border-slate-200 p-4"><p class="text-xs text-slate-500 font-bold">To Receive</p><p class="text-xl font-extrabold text-[#059669] tabular-nums mt-1">${formatINR(totalToReceive)}</p></div>
@@ -1051,16 +828,15 @@
             <h3 class="text-base font-extrabold text-[#064E3B]">App Display &amp; Defaults</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><label class="block text-xs font-bold text-slate-600 mb-1">App Subtitle</label><input id="set-subtitle" type="text" value="${prefs.appSubtitle || 'Business & Personal'}" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" /></div>
-              <div><label class="block text-xs font-bold text-slate-600 mb-1">Text Size</label><select id="set-text-size" onchange="applyPrefLive('textSize', this.value)" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl"><option value="normal" ${prefs.textSize==='normal'?'selected':''}>Normal</option><option value="large" ${prefs.textSize==='large'?'selected':''}>Large</option><option value="xl" ${prefs.textSize==='xl'?'selected':''}>Extra Large</option></select></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Text Size</label>
+                <select id="set-text-size" onchange="applyPrefLive('textSize', this.value)" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl">
+                  <option value="normal" ${prefs.textSize==='normal'?'selected':''}>Normal</option>
+                  <option value="large" ${prefs.textSize==='large'?'selected':''}>Large</option>
+                  <option value="xl" ${prefs.textSize==='xl'?'selected':''}>Extra Large</option>
+                </select>
+              </div>
             </div>
             <button onclick="saveAppPrefs()" class="px-5 py-2.5 rounded-xl bg-[#059669] text-white text-sm font-bold">Save Display Settings</button>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-            <h3 class="text-base font-extrabold text-[#064E3B]">Opening Cash Balance</h3>
-            <div class="flex gap-2">
-              <input id="set-opening-cash" type="number" step="1" value="${Number(state.openingCashToday || 0)}" class="flex-1 px-4 py-2.5 text-base font-bold bg-[#F6F9F7] border border-slate-200 rounded-xl tabular-nums" />
-              <button onclick="saveOpeningCashSetting()" class="px-5 py-2.5 rounded-xl bg-[#059669] text-white text-sm font-bold">Save</button>
-            </div>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
             <h3 class="text-base font-extrabold text-[#064E3B]">Exports &amp; Backup</h3>
@@ -1079,20 +855,16 @@
       `;
     }
 
-    // =========================================================================
-    // QUICK LOG & EDIT ENTRY LOGIC
-    // =========================================================================
-    function toggleQLMore() {
-      const wrap = document.getElementById('ql-more-wrap');
-      const hidden = wrap.classList.toggle('hidden');
-      document.getElementById('ql-more-btn').innerHTML = hidden ? '<span>+ More details (Book, Bill Type, Date, Note)</span>' : '<span>− Hide extra details</span>';
-    }
     function openQuickLog(dir = 'income', bookOverride = null, partyPrefill = '', isSettlement = false) {
-      editingTxId = null;
-      const prefs = getPrefs();
-      ql = { direction: dir, status: 'paid', book: bookOverride || (dir === 'income' ? 'sales' : 'purchases'), tax: prefs.defaultTax || 'pakka', method: 'cash', accountId: 'cash', isSettlement };
+      document.getElementById('ql-edit-id').value = '';
       document.getElementById('ql-modal-title').textContent = 'Log Entry';
-      document.getElementById('ql-submit-btn').textContent = 'Save Entry';
+      ql.direction = dir;
+      ql.status = 'paid';
+      ql.book = bookOverride || (dir === 'income' ? 'sales' : 'purchases');
+      ql.tax = getPrefs().defaultTax || 'pakka';
+      ql.method = 'cash';
+      ql.accountId = 'cash';
+      ql.isSettlement = isSettlement;
       document.getElementById('ql-amount').value = '';
       document.getElementById('ql-party').value = partyPrefill || '';
       document.getElementById('ql-phone').value = '';
@@ -1100,22 +872,24 @@
       document.getElementById('ql-category').value = '';
       document.getElementById('ql-date').value = todayStr();
       document.getElementById('ql-due-date').value = addDaysStr(7);
-      document.getElementById('ql-more-wrap').classList.add('hidden');
-      document.getElementById('ql-more-btn').innerHTML = '<span>+ More details (Book, Bill Type, Date, Note)</span>';
-      const summaries = getAllPartySummaries();
-      document.getElementById('party-datalist').innerHTML = summaries.map(p => `<option value="${p.name}"></option>`).join('');
-      document.getElementById('ql-party-chips').innerHTML = summaries.slice(0, 6).map(p => `<button type="button" onclick="document.getElementById('ql-party').value='${p.name.replace(/'/g, "\\'")}'" class="px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#D1FAE5] text-[#064E3B] text-xs font-bold">${p.name}</button>`).join('');
+      const dl = document.getElementById('party-datalist');
+      if (dl) dl.innerHTML = getAllPartySummaries().map(p => `<option value="${p.name}"></option>`).join('');
       syncQuickLogUI();
       document.getElementById('quick-log-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('ql-amount').focus(), 120);
     }
-    function openEditTx(id) {
+
+    function editTransaction(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
-      editingTxId = tx.id;
-      ql = { direction: tx.type, status: tx.status === 'due' ? 'due' : 'paid', book: tx.book || 'sales', tax: tx.tax || 'pakka', method: tx.method === 'due' ? 'cash' : (tx.method || 'cash'), accountId: tx.accountId || 'cash', isSettlement: !!tx.isPartySettlement };
+      document.getElementById('ql-edit-id').value = tx.id;
       document.getElementById('ql-modal-title').textContent = 'Edit Entry';
-      document.getElementById('ql-submit-btn').textContent = 'Update Entry';
+      ql.direction = tx.type;
+      ql.status = tx.status === 'due' ? 'due' : 'paid';
+      ql.book = tx.book || 'sales';
+      ql.tax = tx.tax || 'pakka';
+      ql.method = tx.method === 'due' ? 'cash' : (tx.method || 'cash');
+      ql.accountId = tx.accountId || 'cash';
+      ql.isSettlement = !!tx.isPartySettlement;
       document.getElementById('ql-amount').value = tx.amount;
       document.getElementById('ql-party').value = tx.party || '';
       document.getElementById('ql-phone').value = tx.phone || '';
@@ -1123,20 +897,16 @@
       document.getElementById('ql-category').value = tx.category || '';
       document.getElementById('ql-date').value = tx.date || todayStr();
       document.getElementById('ql-due-date').value = tx.dueDate || addDaysStr(7);
-      document.getElementById('ql-cheque-no').value = tx.chequeNo || '';
-      document.getElementById('ql-cheque-bank').value = tx.chequeBank || '';
-      document.getElementById('ql-cheque-date').value = tx.chequeDate || '';
-      document.getElementById('ql-more-wrap').classList.remove('hidden');
       syncQuickLogUI();
       document.getElementById('quick-log-modal').classList.remove('hidden');
     }
+
     function closeQuickLog() { document.getElementById('quick-log-modal').classList.add('hidden'); }
     function setQLDirection(d) { ql.direction = d; syncQuickLogUI(); }
     function setQLStatus(s) { ql.status = s; syncQuickLogUI(); }
     function setQLBook(b) { ql.book = b; syncQuickLogUI(); }
     function setQLTax(t) { ql.tax = t; syncQuickLogUI(); }
     function setQLMethod(m) { ql.method = m; syncQuickLogUI(); }
-    function setQLAmount(a) { document.getElementById('ql-amount').value = a; }
 
     function syncQuickLogUI() {
       document.getElementById('ql-dir-in').className = `py-3 px-3 rounded-2xl border-2 text-sm font-bold transition flex flex-col items-center ${ql.direction==='income'?'bg-[#ECFDF5] border-[#059669] text-[#064E3B]':'bg-white border-slate-200 text-slate-600'}`;
@@ -1144,15 +914,17 @@
       document.getElementById('ql-status-paid').className = `py-2 rounded-xl text-sm font-bold transition ${ql.status==='paid'?'bg-white text-[#064E3B] shadow-xs':'text-slate-500'}`;
       document.getElementById('ql-status-due').className = `py-2 rounded-xl text-sm font-bold transition ${ql.status==='due'?'bg-amber-600 text-white shadow-xs':'text-slate-500'}`;
       document.querySelectorAll('.ql-book-btn').forEach(btn => {
-        btn.className = `ql-book-btn py-2 px-2 rounded-xl border text-xs font-bold transition ${btn.dataset.qbook===ql.book?'bg-[#064E3B] text-white border-[#064E3B]':'bg-white text-slate-600 border-slate-200'}`;
+        const active = btn.dataset.qbook === ql.book;
+        btn.className = `ql-book-btn py-2 px-1 rounded-xl border text-xs font-bold transition ${active?'bg-[#064E3B] text-white border-[#064E3B]':'bg-white text-slate-600 border-slate-200'}`;
       });
       document.getElementById('ql-tax-wrap').classList.toggle('hidden', ql.book !== 'sales' && ql.book !== 'purchases');
-      document.getElementById('ql-tax-pakka').className = `px-2.5 py-1 rounded text-xs font-bold transition ${ql.tax==='pakka'?'bg-[#064E3B] text-white':'text-slate-600'}`;
-      document.getElementById('ql-tax-kaccha').className = `px-2.5 py-1 rounded text-xs font-bold transition ${ql.tax==='kaccha'?'bg-amber-600 text-white':'text-slate-600'}`;
+      document.getElementById('ql-tax-pakka').className = `px-3 py-1 rounded-lg text-xs font-bold transition ${ql.tax==='pakka'?'bg-[#064E3B] text-white':'text-slate-600'}`;
+      document.getElementById('ql-tax-kaccha').className = `px-3 py-1 rounded-lg text-xs font-bold transition ${ql.tax==='kaccha'?'bg-amber-600 text-white':'text-slate-600'}`;
       document.getElementById('ql-payment-section').classList.toggle('hidden', ql.status === 'due');
       document.getElementById('ql-due-date-wrap').classList.toggle('hidden', ql.status !== 'due');
       document.querySelectorAll('.ql-method-btn').forEach(btn => {
-        btn.className = `ql-method-btn py-2.5 px-1 rounded-xl border-2 text-xs sm:text-sm font-bold transition ${btn.dataset.qmethod===ql.method?'bg-[#ECFDF5] border-[#059669] text-[#064E3B]':'bg-white border-slate-200 text-slate-600'}`;
+        const active = btn.dataset.qmethod === ql.method;
+        btn.className = `ql-method-btn py-2.5 px-1 rounded-xl border-2 text-xs sm:text-sm font-bold transition ${active?'bg-[#ECFDF5] border-[#059669] text-[#064E3B]':'bg-white border-slate-200 text-slate-600'}`;
       });
       document.getElementById('ql-cheque-wrap').classList.toggle('hidden', ql.method !== 'cheque');
       const accWrap = document.getElementById('ql-account-wrap');
@@ -1163,7 +935,7 @@
         if (banks.length) {
           if (ql.accountId === 'cash') ql.accountId = banks[0].id;
           pills.innerHTML = banks.map(b => `<button type="button" onclick="ql.accountId='${b.id}';syncQuickLogUI()" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${ql.accountId===b.id?'bg-[#064E3B] text-white border-[#064E3B]':'bg-white text-slate-700 border-slate-200'}">${b.name}</button>`).join('');
-        } else pills.innerHTML = `<span class="text-xs text-slate-500">Add a bank account in Accounts tab first.</span>`;
+        } else pills.innerHTML = `<span class="text-xs text-slate-500">Add a bank account in Accounts tab.</span>`;
       } else { accWrap.classList.add('hidden'); ql.accountId = 'cash'; }
     }
 
@@ -1171,47 +943,27 @@
       e.preventDefault();
       const amount = parseFloat(document.getElementById('ql-amount').value);
       if (!amount || amount <= 0) return;
-      const partyRaw = document.getElementById('ql-party').value.trim();
-      const party = partyRaw || (ql.direction === 'income' ? 'Cash Sale' : 'General Expense');
+      const editId = document.getElementById('ql-edit-id').value;
       snapshotForUndo();
-
-      if (editingTxId) {
-        const idx = state.transactions.findIndex(t => t.id === editingTxId);
+      if (editId) {
+        const idx = state.transactions.findIndex(t => t.id === editId);
         if (idx !== -1) {
           const old = state.transactions[idx];
           if (old.status === 'paid' || old.status === 'cheque_cleared') {
             const oldAcc = state.accounts.find(a => a.id === old.accountId);
             if (oldAcc) oldAcc.balance = Number(oldAcc.balance || 0) - (old.type === 'income' ? Number(old.amount) : -Number(old.amount));
           }
-          const updated = {
-            ...old,
-            type: ql.direction, book: ql.book, tax: (ql.book === 'sales' || ql.book === 'purchases') ? ql.tax : '',
-            amount, party, phone: document.getElementById('ql-phone').value.trim(),
-            method: ql.status === 'due' ? 'due' : ql.method,
-            accountId: ql.method === 'cash' ? 'cash' : ql.accountId,
-            status: ql.status === 'due' ? 'due' : (ql.method === 'cheque' ? (old.status === 'cheque_cleared' ? 'cheque_cleared' : 'cheque_pending') : 'paid'),
-            date: document.getElementById('ql-date').value || todayStr(),
-            dueDate: ql.status === 'due' ? document.getElementById('ql-due-date').value : '',
-            note: document.getElementById('ql-note').value.trim(),
-            category: document.getElementById('ql-category').value.trim(),
-            chequeNo: ql.method === 'cheque' ? document.getElementById('ql-cheque-no').value.trim() : '',
-            chequeBank: ql.method === 'cheque' ? document.getElementById('ql-cheque-bank').value.trim() : '',
-            chequeDate: ql.method === 'cheque' ? document.getElementById('ql-cheque-date').value : '',
-          };
-          state.transactions[idx] = updated;
-          if (updated.status === 'paid' || updated.status === 'cheque_cleared') {
-            const acc = state.accounts.find(a => a.id === updated.accountId) || state.accounts[0];
-            if (acc) acc.balance = Number(acc.balance || 0) + (updated.type === 'income' ? amount : -amount);
-          }
+          state.transactions.splice(idx, 1);
         }
-        saveState(); closeQuickLog(); renderAll(); showToast('Entry updated!', 'success', true);
-        return;
       }
-
       const tx = {
-        id: 'tx_' + Date.now(), type: ql.direction, book: ql.book,
+        id: editId || ('tx_' + Date.now()),
+        type: ql.direction,
+        book: ql.book,
         tax: (ql.book === 'sales' || ql.book === 'purchases') ? ql.tax : '',
-        amount, party, phone: document.getElementById('ql-phone').value.trim(),
+        amount,
+        party: document.getElementById('ql-party').value.trim(),
+        phone: document.getElementById('ql-phone').value.trim(),
         method: ql.status === 'due' ? 'due' : ql.method,
         accountId: ql.method === 'cash' ? 'cash' : ql.accountId,
         status: ql.status === 'due' ? 'due' : (ql.method === 'cheque' ? 'cheque_pending' : 'paid'),
@@ -1229,11 +981,14 @@
         const acc = state.accounts.find(a => a.id === tx.accountId) || state.accounts[0];
         if (acc) acc.balance = Number(acc.balance || 0) + (tx.type === 'income' ? amount : -amount);
       }
-      saveState(); closeQuickLog(); renderAll(); showToast('Entry saved!', 'success', true);
+      saveState();
+      closeQuickLog();
+      renderAll();
+      showToast(editId ? 'Entry updated!' : 'Entry saved!', 'success', true);
     }
 
     function deleteTransaction(id) {
-      openConfirmModal('Delete Entry?', 'This entry will be removed and balances updated.', () => {
+      openConfirm('Delete Entry', 'Are you sure you want to delete this entry?', () => {
         const idx = state.transactions.findIndex(t => t.id === id);
         if (idx === -1) return;
         snapshotForUndo();
@@ -1243,9 +998,12 @@
           if (acc) acc.balance = Number(acc.balance || 0) - (tx.type === 'income' ? Number(tx.amount) : -Number(tx.amount));
         }
         state.transactions.splice(idx, 1);
-        saveState(); renderAll(); showToast('Entry deleted.', 'warning', true);
+        saveState();
+        renderAll();
+        showToast('Entry deleted.', 'warning', true);
       });
     }
+
     function settleDueQuick(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
@@ -1253,10 +1011,11 @@
       tx.status = 'paid'; tx.method = 'cash'; tx.accountId = 'cash';
       const acc = state.accounts.find(a => a.id === 'cash');
       if (acc) acc.balance = Number(acc.balance || 0) + (tx.type === 'income' ? Number(tx.amount) : -Number(tx.amount));
-      saveState(); renderAll(); showToast('Marked as paid (Cash)!', 'success', true);
+      saveState();
+      renderAll();
+      showToast('Marked as paid!', 'success', true);
     }
 
-    // PARTY, ACCOUNT, TRANSFER, EXPORT & SETTINGS HANDLERS
     function openPartyModal(editName = '') {
       const p = editName ? (state.parties || []).find(x => x.name === editName) : null;
       document.getElementById('party-modal-title').textContent = p ? 'Edit Party' : 'Add Party';
@@ -1269,25 +1028,40 @@
       document.getElementById('pm-notes').value = p ? p.notes : '';
       document.getElementById('party-modal').classList.remove('hidden');
     }
+
     function handleSaveParty(e) {
       e.preventDefault();
       const id = document.getElementById('pm-id').value;
-      const obj = { id: id || 'p_' + Date.now(), name: document.getElementById('pm-name').value.trim(), role: document.getElementById('pm-role').value, phone: document.getElementById('pm-phone').value.trim(), openingBalance: parseFloat(document.getElementById('pm-opening-bal').value) || 0, openingType: document.getElementById('pm-opening-type').value, notes: document.getElementById('pm-notes').value.trim() };
+      const obj = {
+        id: id || 'p_' + Date.now(),
+        name: document.getElementById('pm-name').value.trim(),
+        role: document.getElementById('pm-role').value,
+        phone: document.getElementById('pm-phone').value.trim(),
+        openingBalance: parseFloat(document.getElementById('pm-opening-bal').value) || 0,
+        openingType: document.getElementById('pm-opening-type').value,
+        notes: document.getElementById('pm-notes').value.trim(),
+      };
       if (!state.parties) state.parties = [];
       const idx = state.parties.findIndex(x => x.id === obj.id);
       if (idx >= 0) state.parties[idx] = obj; else state.parties.push(obj);
-      selectedPartyName = obj.name; saveState();
+      selectedPartyName = obj.name;
+      saveState();
       document.getElementById('party-modal').classList.add('hidden');
-      renderAll(); showToast('Party saved!', 'success');
+      renderAll();
+      showToast('Party saved!', 'success');
     }
+
     function deleteParty(name) {
-      openConfirmModal('Delete Party?', `Delete "${name}" from your party list?`, () => {
+      openConfirm('Delete Party', `Delete party "${name}"?`, () => {
         snapshotForUndo();
         state.parties = (state.parties || []).filter(p => p.name !== name);
         if (selectedPartyName === name) selectedPartyName = '';
-        saveState(); renderAll(); showToast('Party deleted.', 'warning', true);
+        saveState();
+        renderAll();
+        showToast('Party deleted.', 'warning', true);
       });
     }
+
     function openAccountModal(id = '') {
       const a = id ? state.accounts.find(x => x.id === id) : null;
       document.getElementById('acc-modal-title').textContent = a ? 'Edit Account' : 'Add Bank Account';
@@ -1300,23 +1074,38 @@
       document.getElementById('acc-upi-wrap').classList.toggle('hidden', a && a.id === 'cash');
       document.getElementById('account-modal').classList.remove('hidden');
     }
+
     function handleSaveAccount(e) {
       e.preventDefault();
       const id = document.getElementById('acc-id').value;
-      const obj = { id: id || 'acc_' + Date.now(), name: document.getElementById('acc-name').value.trim(), type: id === 'cash' ? 'cash' : 'bank', bankName: document.getElementById('acc-bank').value.trim(), last4: document.getElementById('acc-last4').value.trim(), upiHandles: document.getElementById('acc-upi').value.split(',').map(s => s.trim()).filter(Boolean), balance: parseFloat(document.getElementById('acc-bal').value) || 0 };
+      const obj = {
+        id: id || 'acc_' + Date.now(),
+        name: document.getElementById('acc-name').value.trim(),
+        type: id === 'cash' ? 'cash' : 'bank',
+        bankName: document.getElementById('acc-bank').value.trim(),
+        last4: document.getElementById('acc-last4').value.trim(),
+        upiHandles: document.getElementById('acc-upi').value.split(',').map(s => s.trim()).filter(Boolean),
+        balance: parseFloat(document.getElementById('acc-bal').value) || 0,
+      };
       const idx = state.accounts.findIndex(x => x.id === obj.id);
       if (idx >= 0) state.accounts[idx] = obj; else state.accounts.push(obj);
-      saveState(); document.getElementById('account-modal').classList.add('hidden');
-      renderAll(); showToast('Account saved!', 'success');
+      saveState();
+      document.getElementById('account-modal').classList.add('hidden');
+      renderAll();
+      showToast('Account saved!', 'success');
     }
+
     function deleteAccount(id) {
       if (id === 'cash') return;
-      openConfirmModal('Delete Account?', 'Remove this bank account from settl?', () => {
+      openConfirm('Delete Account', 'Delete this bank account?', () => {
         snapshotForUndo();
         state.accounts = state.accounts.filter(a => a.id !== id);
-        saveState(); renderAll(); showToast('Account deleted.', 'warning', true);
+        saveState();
+        renderAll();
+        showToast('Account deleted.', 'warning', true);
       });
     }
+
     function openTransferModal() {
       const opts = state.accounts.map(a => `<option value="${a.id}">${a.name} (${formatINR(a.balance)})</option>`).join('');
       document.getElementById('tr-from').innerHTML = opts;
@@ -1324,6 +1113,7 @@
       document.getElementById('tr-amt').value = '';
       document.getElementById('transfer-modal').classList.remove('hidden');
     }
+
     function handleTransfer(e) {
       e.preventDefault();
       const from = state.accounts.find(a => a.id === document.getElementById('tr-from').value);
@@ -1333,19 +1123,24 @@
       snapshotForUndo();
       from.balance = Number(from.balance || 0) - amt;
       to.balance = Number(to.balance || 0) + amt;
-      saveState(); document.getElementById('transfer-modal').classList.add('hidden');
-      renderAll(); showToast(`Transferred ${formatINR(amt)}!`, 'success', true);
+      saveState();
+      document.getElementById('transfer-modal').classList.add('hidden');
+      renderAll();
+      showToast(`Transferred ${formatINR(amt)}!`, 'success', true);
     }
+
     function openAlertsModal() {
       const dues = state.transactions.filter(t => t.status === 'due').length;
       const chq = state.transactions.filter(t => t.status === 'cheque_pending').length;
       showToast(`${dues} pending dues · ${chq} pending cheques`, 'info');
     }
+
     function openWhatsAppReminder(party, amount, phone) {
       const cleanPhone = (phone || '').replace(/\D/g, '');
-      const msg = `Hi ${party}, quick reminder regarding the pending payment of ${formatINR(amount)}. Please share once done. Thanks!`;
-      window.open(`https://wa.me/${cleanPhone ? (cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone) : ''}?text=${encodeURIComponent(msg)}`, '_blank');
+      const url = `https://wa.me/${cleanPhone ? (cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone) : ''}?text=${encodeURIComponent(`Hi ${party}, quick reminder regarding the pending payment of ${formatINR(amount)}. Thanks!`)}`;
+      window.open(url, '_blank');
     }
+
     function exportExcel() {
       if (typeof XLSX === 'undefined') return showToast('Excel library not loaded.', 'error');
       const wb = XLSX.utils.book_new();
@@ -1354,6 +1149,7 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getAllPartySummaries()), 'Parties');
       XLSX.writeFile(wb, `settl_backup_${todayStr()}.xlsx`);
     }
+
     function exportSummaryPDF() {
       if (!window.jspdf) return showToast('PDF library not loaded.', 'error');
       const doc = new window.jspdf.jsPDF();
@@ -1361,6 +1157,7 @@
       doc.autoTable({ startY: 24, head: [['Date', 'Book', 'Party', 'Type', 'Amount', 'Status']], body: state.transactions.map(t => [t.date, BOOK_LABELS[t.book] || '', t.party || '', t.type, formatINR(t.amount), t.status]) });
       doc.save(`settl_report_${todayStr()}.pdf`);
     }
+
     function exportPartyPDF(name) {
       if (!window.jspdf) return showToast('PDF library not loaded.', 'error');
       const { rows, currentBalance } = getPartyLedger(name);
@@ -1369,22 +1166,33 @@
       doc.autoTable({ startY: 24, head: [['Date', 'Note', 'Type', 'Amount', 'Running Bal']], body: rows.map(r => [r.date, r.note || '', r.type, formatINR(r.amount), formatINR(r.runningBalance)]) });
       doc.save(`statement_${name.replace(/\s+/g, '_')}.pdf`);
     }
+
     function backupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `settl_backup_${todayStr()}.json`; a.click();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `settl_backup_${todayStr()}.json`;
+      a.click();
     }
+
     function handleRestoreJSON(e) {
-      const file = e.target.files[0]; if (!file) return;
+      const file = e.target.files[0];
+      if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed && parsed.accounts && parsed.transactions) { state = parsed; saveState(); renderAll(); showToast('Backup restored!', 'success'); }
+          if (parsed && parsed.accounts && parsed.transactions) {
+            state = parsed; saveState(); renderAll(); showToast('Backup restored!', 'success');
+          }
         } catch (err) { showToast('Invalid JSON backup file.', 'error'); }
       };
       reader.readAsText(file);
     }
-    function applyPrefLive(key, val) { getPrefs()[key] = val; saveState(); renderNav(); showToast('Setting updated!', 'success'); }
+
+    function applyPrefLive(key, val) {
+      getPrefs()[key] = val; saveState(); renderNav(); showToast('Setting updated!', 'success');
+    }
+
     function saveAppPrefs() {
       const prefs = getPrefs();
       const sub = document.getElementById('set-subtitle');
@@ -1393,17 +1201,21 @@
       if (sz) prefs.textSize = sz.value;
       saveState(); renderAll(); showToast('Display settings saved!', 'success');
     }
-    function saveOpeningCashSetting() {
-      const val = parseFloat(document.getElementById('set-opening-cash').value);
-      if (!isNaN(val)) { state.openingCashToday = val; saveState(); showToast('Opening cash updated!', 'success'); }
-    }
+
     function resetAllData() {
-      openConfirmModal('Reset Everything?', 'Clears all transactions, parties, and resets balances to ₹0.', () => {
-        snapshotForUndo(); state = getDefaultState(); saveState(); renderAll(); showToast('All data cleared.', 'warning', true);
+      openConfirm('Reset All Data', 'Clear all data and start fresh? You can undo for 10 seconds.', () => {
+        snapshotForUndo();
+        state = getDefaultState();
+        saveState();
+        renderAll();
+        showToast('All data cleared.', 'warning', true);
       });
     }
 
-    window.addEventListener('DOMContentLoaded', () => { renderAll(); updateAuthUI(); });
+    window.addEventListener('DOMContentLoaded', () => {
+      try { history.replaceState({ tab: activeTab }, '', '#' + activeTab); } catch (e) {}
+      renderAll();
+    });
   </script>
 </body>
 </html>
