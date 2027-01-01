@@ -200,7 +200,7 @@
   <nav id="mobile-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 pt-1.5 pb-2 flex items-center overflow-x-auto no-scrollbar gap-0.5"></nav>
 
   <!-- Floating Quick-Action Buttons -->
-  <div class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40 flex flex-col items-center gap-3 edit-only">
+  <div id="floating-actions" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40 flex flex-col items-center gap-3 edit-only">
     <button onclick="openQuickLogAndVoice()" title="Voice Entry" aria-label="Voice Entry"
       class="w-12 h-12 rounded-full bg-white hover:bg-[#ECFDF5] text-[#059669] border-2 border-[#059669] shadow-lg flex items-center justify-center transition active:scale-95">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
@@ -215,342 +215,17 @@
   <div id="toast-container" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 w-full max-w-md px-4 pointer-events-none"></div>
 
   <!-- ======================================================================= -->
-  <!-- QUICK LOG / EDIT ENTRY MODAL                                            -->
+  <!-- DELETE CONFIRMATION MODAL                                               -->
   <!-- ======================================================================= -->
-  <div id="quick-log-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-    <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[93vh] overflow-y-auto animate-slide-up">
-      <div class="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center justify-between z-10 rounded-t-3xl sm:rounded-t-2xl">
-        <div>
-          <h2 id="ql-modal-title" class="text-lg font-extrabold text-[#064E3B]">Log Entry</h2>
-          <p class="text-xs text-slate-500">Tap big buttons or use voice mic to fill quickly</p>
-        </div>
-        <button onclick="closeQuickLog()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500" aria-label="Close">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+  <div id="confirm-delete-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4 animate-fade-in">
+    <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl p-5 space-y-4 animate-slide-up">
+      <div>
+        <h3 class="text-base font-extrabold text-[#064E3B]">Delete this entry?</h3>
+        <p class="text-xs text-slate-500 mt-1">This will reverse the entry from your balance. You can still undo for 10 seconds.</p>
       </div>
-
-      <form id="ql-form" onsubmit="submitQuickLog(event)" class="p-5 space-y-5">
-        <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#ECFDF5] border border-[#D1FAE5]">
-          <button type="button" id="voice-btn" onclick="startVoiceEntry()"
-            class="w-12 h-12 rounded-xl bg-[#059669] hover:bg-[#047857] text-white flex items-center justify-center shrink-0 shadow-sm transition active:scale-95"
-            aria-label="Speak to fill entry">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
-          </button>
-          <div class="min-w-0 flex-1">
-            <p class="text-sm font-bold text-[#064E3B]" id="voice-status">Speak Entry</p>
-            <p class="text-xs text-emerald-800/80 truncate" id="voice-hint">Try: "Naresh owes me 1000 by 2nd Jan" or "Sunil paid 50000 cash"</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" id="ql-dir-in" onclick="setQLDirection('income')"
-            class="py-3.5 px-3 rounded-2xl border-2 text-sm sm:text-base font-bold transition flex flex-col items-center">
-            <span>↓ Money In</span>
-            <span class="text-[11px] font-medium opacity-80">Received</span>
-          </button>
-          <button type="button" id="ql-dir-out" onclick="setQLDirection('expense')"
-            class="py-3.5 px-3 rounded-2xl border-2 text-sm sm:text-base font-bold transition flex flex-col items-center">
-            <span>↑ Money Out</span>
-            <span class="text-[11px] font-medium opacity-80">Paid</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
-          <button type="button" id="ql-status-paid" onclick="setQLStatus('paid')" class="py-2.5 rounded-xl text-sm font-bold transition">✓ Paid Now</button>
-          <button type="button" id="ql-status-due" onclick="setQLStatus('due')" class="py-2.5 rounded-xl text-sm font-bold transition">⏱ Due / Pending</button>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Amount (₹)</label>
-          <div class="relative">
-            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-3xl font-extrabold text-emerald-700">₹</span>
-            <input type="number" step="0.01" min="0.01" id="ql-amount" required placeholder="0"
-              class="w-full pl-12 pr-4 py-4 text-3xl font-extrabold text-[#064E3B] bg-[#F6F9F7] border-2 border-slate-200 rounded-2xl focus:outline-none focus:border-[#059669] focus:bg-white tabular-nums" />
-          </div>
-          <div class="flex flex-wrap gap-1.5 mt-2">
-            <button type="button" onclick="setQLAmount(1000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#D1FAE5] text-xs font-semibold text-slate-700">₹1,000</button>
-            <button type="button" onclick="setQLAmount(5000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#D1FAE5] text-xs font-semibold text-slate-700">₹5,000</button>
-            <button type="button" onclick="setQLAmount(10000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#D1FAE5] text-xs font-semibold text-slate-700">₹10,000</button>
-            <button type="button" onclick="setQLAmount(50000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#D1FAE5] text-xs font-semibold text-slate-700">₹50,000</button>
-            <button type="button" onclick="setQLAmount(100000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-[#D1FAE5] text-xs font-semibold text-slate-700">₹1,00,000</button>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Party Name <span class="font-normal normal-case text-slate-400">(optional)</span></label>
-          <input type="text" id="ql-party" list="party-datalist" placeholder="e.g., Ramesh Kumar (or leave blank)"
-            class="w-full px-4 py-3 text-base bg-[#F6F9F7] border border-slate-200 rounded-xl focus:outline-none focus:border-[#059669] focus:bg-white" />
-          <datalist id="party-datalist"></datalist>
-          <div id="ql-party-chips" class="flex flex-wrap gap-1.5 mt-2"></div>
-        </div>
-
-        <div id="ql-payment-section" class="space-y-3">
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Payment Mode</label>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button type="button" data-qmethod="cash" onclick="setQLMethod('cash')" class="ql-method-btn py-3 px-2 rounded-xl border-2 text-sm font-bold transition">💵 Cash</button>
-            <button type="button" data-qmethod="bank" onclick="setQLMethod('bank')" class="ql-method-btn py-3 px-2 rounded-xl border-2 text-sm font-bold transition">🏦 Bank</button>
-            <button type="button" data-qmethod="upi" onclick="setQLMethod('upi')" class="ql-method-btn py-3 px-2 rounded-xl border-2 text-sm font-bold transition">📱 UPI</button>
-            <button type="button" data-qmethod="cheque" onclick="setQLMethod('cheque')" class="ql-method-btn py-3 px-2 rounded-xl border-2 text-sm font-bold transition">🧾 Cheque</button>
-          </div>
-
-          <div id="ql-account-wrap" class="hidden space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <label id="ql-account-label" class="block text-xs font-bold text-slate-600">Choose Account</label>
-            <div id="ql-account-pills" class="flex flex-wrap gap-2"></div>
-          </div>
-
-          <div id="ql-cheque-wrap" class="hidden space-y-3 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200">
-            <p class="text-xs font-bold text-amber-900">Cheque starts as <span class="underline">Pending Clearance</span> — live bank balance updates only when marked Cleared.</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-bold text-amber-900 mb-1">Cheque No.</label>
-                <input type="text" id="ql-cheque-no" placeholder="123456" class="w-full px-3 py-2 text-sm bg-white border border-amber-200 rounded-lg" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-amber-900 mb-1">Bank Name</label>
-                <input type="text" id="ql-cheque-bank" placeholder="SBI / HDFC" class="w-full px-3 py-2 text-sm bg-white border border-amber-200 rounded-lg" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-amber-900 mb-1">Cheque Date</label>
-                <input type="date" id="ql-cheque-date" class="w-full px-3 py-2 text-sm bg-white border border-amber-200 rounded-lg" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div id="ql-due-date-wrap" class="hidden">
-          <label class="block text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">Due Date</label>
-          <input type="date" id="ql-due-date" class="w-full px-3.5 py-3 text-sm bg-amber-50 border border-amber-200 rounded-xl" />
-        </div>
-
-        <!-- Collapsible Extra Details -->
-        <button type="button" id="ql-more-btn" onclick="toggleQLMore()"
-          class="w-full py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600 flex items-center justify-between transition">
-          <span id="ql-more-label">More details (Book, Bill Type, Date, Note)</span>
-          <span id="ql-more-arrow">▼</span>
-        </button>
-
-        <div id="ql-more-section" class="hidden space-y-4 pt-1">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Which Book?</label>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button type="button" data-qbook="sales" onclick="setQLBook('sales')" class="ql-book-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition">Sales</button>
-              <button type="button" data-qbook="purchases" onclick="setQLBook('purchases')" class="ql-book-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition">Purchases</button>
-              <button type="button" data-qbook="business" onclick="setQLBook('business')" class="ql-book-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition">Business</button>
-              <button type="button" data-qbook="personal" onclick="setQLBook('personal')" class="ql-book-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition">Personal</button>
-            </div>
-          </div>
-
-          <div id="ql-tax-wrap" class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
-            <div>
-              <p class="text-sm font-bold text-[#064E3B]">Bill Type</p>
-              <p class="text-xs text-slate-500">Keep GST and cash bills separate</p>
-            </div>
-            <div class="flex gap-1.5 bg-white p-1 rounded-xl border border-slate-200">
-              <button type="button" id="ql-tax-pakka" onclick="setQLTax('pakka')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">Pakka (GST)</button>
-              <button type="button" id="ql-tax-kaccha" onclick="setQLTax('kaccha')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">Kaccha</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Date</label>
-              <input type="date" id="ql-date" required class="w-full px-3.5 py-3 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">WhatsApp Phone</label>
-              <input type="tel" id="ql-phone" placeholder="9876543210"
-                class="w-full px-4 py-3 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl focus:outline-none focus:border-[#059669] focus:bg-white" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Bill No. / Note</label>
-              <input type="text" id="ql-note" placeholder="e.g., Bill #101 or Cash deposit"
-                class="w-full px-4 py-3 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Category</label>
-              <input type="text" id="ql-category" placeholder="Inventory / Labor / Groceries"
-                class="w-full px-4 py-3 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-            </div>
-          </div>
-        </div>
-
-        <button type="submit" class="w-full py-4 rounded-2xl bg-[#064E3B] hover:bg-[#059669] text-white font-extrabold text-base shadow-md transition active:scale-[0.98]">
-          Save Entry
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- PARTY ADD / EDIT MODAL                                                  -->
-  <!-- ======================================================================= -->
-  <div id="party-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto animate-slide-up">
-      <div class="flex items-center justify-between">
-        <h3 id="party-modal-title" class="text-lg font-extrabold text-[#064E3B]">Add Party</h3>
-        <button onclick="document.getElementById('party-modal').classList.add('hidden')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-      <form onsubmit="handleSaveParty(event)" class="space-y-3.5">
-        <input type="hidden" id="pm-id" />
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Party Name *</label>
-          <input id="pm-name" required placeholder="e.g., Ramesh Kumar" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Party Type</label>
-            <select id="pm-role" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl">
-              <option value="Supplier">Supplier</option>
-              <option value="Customer">Customer</option>
-              <option value="Both">Both</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Phone (WhatsApp)</label>
-            <input id="pm-phone" type="tel" placeholder="9876543210" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Opening Balance (₹)</label>
-            <input id="pm-opening-bal" type="number" step="0.01" min="0" value="0" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl tabular-nums" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Balance Type</label>
-            <select id="pm-opening-type" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl">
-              <option value="dene">We Owe</option>
-              <option value="lene">To Receive</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Notes (optional)</label>
-          <input id="pm-notes" placeholder="Address, GST, or reminder" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-[#064E3B] hover:bg-[#059669] text-white font-bold text-sm">Save Party</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- BANK ACCOUNT & TRANSFER MODALS                                          -->
-  <!-- ======================================================================= -->
-  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="acc-modal-title" class="text-lg font-extrabold text-[#064E3B]">Add Bank Account</h3>
-        <button onclick="document.getElementById('account-modal').classList.add('hidden')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-      <form onsubmit="handleSaveAccount(event)" class="space-y-3">
-        <input type="hidden" id="acc-id" />
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Account Name *</label>
-          <input id="acc-name" required placeholder="e.g., SBI Current" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Bank Name</label>
-            <input id="acc-bank" placeholder="e.g., SBI" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Last 4 Digits</label>
-            <input id="acc-last4" maxlength="4" placeholder="1234" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-          </div>
-        </div>
-        <div id="acc-upi-wrap">
-          <label class="block text-xs font-bold text-slate-600 mb-1">Linked UPI IDs (comma separated)</label>
-          <input id="acc-upi" placeholder="name@upi, 9848012345@ybl" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Current Balance (₹)</label>
-          <input id="acc-bal" type="number" step="0.01" required value="0" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl tabular-nums" />
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-[#064E3B] hover:bg-[#059669] text-white font-bold text-sm">Save Account</button>
-      </form>
-    </div>
-  </div>
-
-  <div id="transfer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-[#064E3B]">Bank / Cash Transfer</h3>
-        <button onclick="document.getElementById('transfer-modal').classList.add('hidden')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-      <form onsubmit="handleTransfer(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">From Account</label>
-          <select id="tr-from" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">To Account</label>
-          <select id="tr-to" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Amount (₹)</label>
-          <input id="tr-amt" type="number" step="0.01" min="1" required placeholder="0" class="w-full px-3.5 py-2.5 text-base font-bold bg-[#F6F9F7] border border-slate-200 rounded-xl tabular-nums" />
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-[#059669] text-white font-bold text-sm">Transfer Now</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Hidden file input for JSON restore -->
-  <input type="file" id="json-restore-input" accept=".json" class="hidden" onchange="handleRestoreJSON(event)" />
-
-  <!-- ======================================================================= -->
-  <!-- CLOUD LOGIN & SIGN UP MODAL (Google + Mobile Number & Password)         -->
-  <!-- ======================================================================= -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4 animate-slide-up">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-lg font-extrabold text-[#064E3B]">Cloud Sync Account</h3>
-          <p class="text-xs text-slate-500">Access your data on multiple devices</p>
-        </div>
-        <button onclick="document.getElementById('auth-modal').classList.add('hidden')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-
-      <div id="auth-logged-in" class="hidden space-y-3">
-        <div class="p-3.5 rounded-xl bg-[#ECFDF5] border border-[#D1FAE5]">
-          <p class="text-xs font-bold text-emerald-700">Synced with Cloud</p>
-          <p id="auth-user-display" class="text-sm font-extrabold text-[#064E3B] truncate mt-0.5"></p>
-        </div>
-        <button onclick="syncNowToCloud()" class="w-full py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-sm font-bold">Sync Now</button>
-        <button onclick="signOutCloud()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-sm font-bold">Sign Out</button>
-      </div>
-
-      <div id="auth-logged-out" class="space-y-4">
-        <button type="button" onclick="signInWithGoogle()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-[#064E3B] text-sm font-bold flex items-center justify-center gap-2 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-          Continue with Google
-        </button>
-
-        <div class="flex items-center gap-2 text-xs text-slate-400">
-          <div class="flex-1 h-px bg-slate-200"></div>
-          <span>OR</span>
-          <div class="flex-1 h-px bg-slate-200"></div>
-        </div>
-
-        <form onsubmit="handleMobilePasswordAuth(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Mobile Number (or Email)</label>
-            <input id="auth-id" required placeholder="e.g., 9876543210" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl focus:outline-none focus:border-[#059669]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
-            <input id="auth-pass" type="password" minlength="6" required placeholder="Min 6 characters" class="w-full px-3.5 py-2.5 text-sm bg-[#F6F9F7] border border-slate-200 rounded-xl focus:outline-none focus:border-[#059669]" />
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="submit" onclick="authMode='login'" class="py-2.5 rounded-xl bg-[#064E3B] hover:bg-[#059669] text-white text-sm font-bold">Sign In</button>
-            <button type="submit" onclick="authMode='signup'" class="py-2.5 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#D1FAE5] text-[#064E3B] text-sm font-bold">Create Account</button>
-          </div>
-        </form>
-        <p id="auth-config-hint" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
-          Paste your Firebase config in <code>index.html</code> (search for <code>FIREBASE_CONFIG</code>) to turn on cloud sync.
-        </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeDeleteConfirm()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">Cancel</button>
+        <button onclick="confirmDeleteTransaction()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Delete</button>
       </div>
     </div>
   </div>
@@ -705,8 +380,10 @@
     };
 
     function formatINR(num) {
-      const abs = Math.abs(Number(num) || 0);
-      return '₹' + abs.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      const val = Number(num) || 0;
+      const sign = val < 0 ? '-' : '';
+      const abs = Math.abs(val);
+      return sign + '₹' + abs.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
     function formatDateNice(dateStr) {
@@ -756,7 +433,7 @@
 
     let undoSnapshot = null;
     let undoTimer = null;
-
+    let pendingDeleteTxId = null;
     function getDefaultState() {
       return {
         accounts: [
@@ -815,10 +492,15 @@
       const rows = txs.map(t => {
         const amt = Number(t.amount) || 0;
         let delta = 0;
-        if (t.status === 'cheque_bounced') delta = 0;
-        else if (t.isPartySettlement) delta = (t.type === 'expense') ? -amt : amt;
-        else if (t.type === 'expense') delta = (t.status === 'due') ? amt : 0;
-        else if (t.type === 'income') delta = (t.status === 'due') ? -amt : 0;
+        if (t.status === 'cheque_bounced' || t.status === 'cheque_pending') {
+          delta = 0;
+        } else if (t.status === 'due') {
+          // Due expense increases what we owe; due income increases what we should receive
+          delta = (t.type === 'expense') ? amt : -amt;
+        } else if (t.status === 'paid' || t.status === 'cheque_cleared') {
+          // Any payment made to a party reduces what we owe them; received increases what we owe (reduces receivable)
+          delta = (t.type === 'expense') ? -amt : amt;
+        }
         running += delta;
         return { ...t, delta, runningBalance: running };
       });
@@ -940,6 +622,10 @@
 
     function renderAll() {
       renderNav();
+      const fab = document.getElementById('floating-actions');
+      if (fab) {
+        fab.classList.toggle('hidden', summaryMode || activeTab !== 'overview');
+      }
       const main = document.getElementById('main-content');
       if (!main) return;
       if (summaryMode) { main.innerHTML = renderReadOnlySummary(); return; }
@@ -1305,6 +991,23 @@
     }
 
     function deleteTransaction(id) {
+      const idx = state.transactions.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      pendingDeleteTxId = id;
+      const modal = document.getElementById('confirm-delete-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeDeleteConfirm() {
+      pendingDeleteTxId = null;
+      const modal = document.getElementById('confirm-delete-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function confirmDeleteTransaction() {
+      if (!pendingDeleteTxId) return;
+      const id = pendingDeleteTxId;
+      closeDeleteConfirm();
       const idx = state.transactions.findIndex(t => t.id === id);
       if (idx === -1) return;
       snapshotForUndo();
